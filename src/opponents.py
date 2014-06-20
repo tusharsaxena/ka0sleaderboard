@@ -44,9 +44,9 @@ class OpponentsDelta(object):
 	# -------------------------------------
 	def _init_data(self):
 	# -------------------------------------
-		log("Session type %s" % info.graphics.session)
+		log("KLB | Session type %s" % info.graphics.session)
 		num_cars = info.static.numCars
-		log("Num cars %s" % num_cars)
+		log("KLB | Num cars %s" % num_cars)
 		lap_data_class = BestLapData if self._best_mode else MultiLapData
 		self.lap_datas = [lap_data_class() for _ in range(num_cars)]
 		self.race_statuses = [RaceStatus(i) for i in range(num_cars)]
@@ -82,9 +82,6 @@ class OpponentsDelta(object):
 		# TODO retired car has last lap time 0?
 		if not self.race_statuses:
 			self._init_data()
-			#
-		# if not next(counter) % 30:
-		# log(str(self.get_players()))
 
 		for op, rs in enumerate(self.race_statuses):
 			rs.on_update(dt)
@@ -170,10 +167,9 @@ class OpponentsDelta(object):
 			else:
 				delta = (own_time - time) / 1000.0 * sign
 				roc = self.deltas_roc[op].update(-delta if not self._best_mode else delta, dt)
-				# ---KA0S---EDIT---START---#
+
 			opponents_info.append(OpponentInfo(op, grid_pos, delta, rs.driver_name, roc))
-			#opponents_info.append(OpponentInfo(op, grid_pos, delta, rs.car_name, roc))
-			#---KA0S---EDIT---END---#
+
 		return opponents_info
 
 # -------------------------------------

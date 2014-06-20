@@ -19,6 +19,12 @@ from .utils import Signal, log
 from .sim_info import info
 import itertools
 
+# -------------------------------------
+# Globals
+# -------------------------------------
+
+PREVIOUS_LAP_SPLITS_DECAY = False
+PREVIOUS_LAP_SPLITS_DECAY_TIME = 10000
 
 # -------------------------------------
 class RaceStatus:
@@ -26,19 +32,16 @@ class RaceStatus:
 	# -------------------------------------
 	def __init__(self, car_id=0):
 	# -------------------------------------
-		# ac.console(info.graphics.numberOfLaps)
-		#ac.log(info.graphics.numberOfLaps)
 		self.counter = itertools.count()
-		self.car_id = car_id
 		self.on_new_lap = Signal()
 		self.on_restart = Signal()
 		self.on_first_line_cross = Signal()
 
+		self.car_id = car_id
 		self.car_name = ac.getCarName(self.car_id)
 		self.track_name = ac.getTrackName(self.car_id)
 		self.track_configuration = ac.getTrackConfiguration(self.car_id)
 		self.driver_name = ac.getDriverName(self.car_id)
-		# ---KA0S---EDIT---START---#
 		self.number_of_laps = info.graphics.numberOfLaps if info.graphics.numberOfLaps > 0 else 2
 		self.completion = 0
 		self.last_splits = ac.getLastSplits(self.car_id)
@@ -47,7 +50,6 @@ class RaceStatus:
 		self.split_count = len(ac.getCurrentSplits(self.car_id))
 		self.inprogress_split = 0
 		self.first_line_crossed = False
-		# ---KA0S---EDIT---END---#
 		self.position = self.last_lap = self.best_lap = self.current_lap = 0
 		self.completed_laps = 0
 		self._reset()
@@ -69,21 +71,21 @@ class RaceStatus:
 		self.current_lap = ac.getCarState(self.car_id, acsys.CS.LapTime)
 		if self.current_lap == -1:
 			return
+
 		self.position = ac.getCarState(self.car_id, acsys.CS.NormalizedSplinePosition)
 		self.last_lap = sum(ac.getLastSplits(self.car_id))
 		self.best_lap = ac.getCarState(self.car_id, acsys.CS.BestLap)
 		self.completed_laps = ac.getCarState(self.car_id, acsys.CS.LapCount)
-		# ---KA0S---EDIT---START---#
 		self.number_of_laps = info.graphics.numberOfLaps if info.graphics.numberOfLaps > 0 else 1
+
 		if self.first_line_crossed == False and self.completed_laps == 0 and self.position <= 0.01:
 			self.first_line_crossed = True
 		if self.first_line_crossed == True:
 			self.completion = (self.completed_laps + self.position) / self.number_of_laps * 100
-			# else:
-		#    self.completion = 0
+
 		self.last_splits = ac.getLastSplits(self.car_id)
 		self.current_splits = ac.getCurrentSplits(self.car_id)
-		#self.live_splits = list()
+
 		self.inprogress_split = -1
 		for i, current_split in enumerate(self.current_splits):
 			if current_split == 0:
@@ -92,25 +94,22 @@ class RaceStatus:
 				if self.inprogress_split == i:
 					self.live_splits[i] = (self.current_lap - sum(self.current_splits))
 				else:
-					"""
-					if self.current_lap < 10000:
-						self.live_splits[i] = self.last_splits[i]
+					if PREVIOUS_LAP_SPLITS_DECAY:
+						# Use this code path if you want the previous lap splits to persist for 'X' seconds
+						if self.current_lap < PREVIOUS_LAP_SPLITS_DECAY_TIME:
+							self.live_splits[i] = self.last_splits[i]
+						else:
+							self.live_splits[i] = 0
 					else:
-						self.live_splits[i] = 0
-					"""
-					self.live_splits[i] = self.last_splits[i]
+						# Use this code path if you want the previous lap splits to persist until you enter that sector
+						self.live_splits[i] = self.last_splits[i]
 			else:
 				self.live_splits[i] = current_split
-
-		# ---KA0S---EDIT---END---#
-		# if not next(self.counter) % 30:
-		#     log("LD> %s" % str(self))
-		#     log("LD> %s %s" % (info.physics.packetId, info.graphics.sessionTimeLeft))
 
 		if info.graphics.sessionTimeLeft == inf:
 			if not self._restart_handled:
 				self._reset()
-				log("on restart {}".format(self.car_id))
+				log("KLB | on restart {}".format(self.car_id))
 				self.on_restart.emit()
 				self._restart_handled = True
 		else:
@@ -121,7 +120,7 @@ class RaceStatus:
 			self._lap_handled = True
 			self._last_lap_number = self.completed_laps
 			self._total_time += self.last_lap
-			log("on new lap {}".format(self.car_id))
+			log("KLB | on new lap {}".format(self.car_id))
 			self.on_new_lap.emit()
 		if not is_new_lap:
 			self._lap_handled = False

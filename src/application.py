@@ -60,9 +60,6 @@ DELTA_MODE_VALUES = [False, True]
 N_COLUMNS_TEXTS = ["  <<  ", "  <<  ", "  <<  ", "  <<  ", "  <<  ", "  <<  ", "  <<  ", "  <<  "]
 N_COLUMNS_VALUES = [12, 11, 10, 9, 8, 7, 6, 5]
 
-# LAP_TIME_MODE_TEXTS = ["Best lap", "Curr. lap", "Last lap"]
-# LAP_TIME_MODE_VALUES = ["best_lap", "current_lap", "last_lap"]
-
 NUMBER_ROWS_VARIANTS = [2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 DEFAULT_SETTINGS = {"number_of_positions": 5,"number_of_columns": 12,"lap_time_mode": "best_lap"}
@@ -97,7 +94,7 @@ class Ka0sLeaderboardApp(Control):
 	# -------------------------------------
 	def on_startup(self, ac_version):
 	# -------------------------------------
-		log("On startup, session: {}".format(info.graphics.session))
+		log("KLB | On startup, session: {}".format(info.graphics.session))
 		n_labels = self.HEADER_ROWS + max(NUMBER_ROWS_VARIANTS)
 		self.grid_top_offset = TOP_OFFSET + BORDER * 2
 		self.max_height = self.grid_top_offset + ROW_HEIGHT * n_labels
@@ -110,23 +107,16 @@ class Ka0sLeaderboardApp(Control):
 		self.mode_label.add_click_listener(toggle_mode)
 		self.columns_label = ToggleableLabelAdapter(self.grid.rows[0][self.COL_CAR], N_COLUMNS_TEXTS, N_COLUMNS_VALUES)
 		self.columns_label.add_click_listener(toggle_columns)
-		# self.lap_mode_label = ToggleableLabelAdapter(self.grid.rows[1][self.COL_BEST_LAP],
-		# LAP_TIME_MODE_TEXTS, LAP_TIME_MODE_VALUES)
-		#self.lap_mode_label.add_click_listener(toggle_lap_time)
 		self.pos_count_label = ToggleableLabelAdapter(self.grid.rows[0][self.COL_NAME],
 			["#"] * len(NUMBER_ROWS_VARIANTS), NUMBER_ROWS_VARIANTS)
 		self.pos_count_label.add_click_listener(toggle_pos_count)
 
-		#for toggleable in self.mode_label, self.columns_label, self.lap_mode_label, self.pos_count_label:
 		for toggleable in self.mode_label, self.columns_label, self.pos_count_label:
 			toggleable.set_bg_color(COLOR_TOGGLEABLE).set_bg_opacity(WINDOW_OPACITY)
 
 		self.pos_count_label.current_value = self.settings["number_of_positions"]
 		self.columns_label.current_value = self.settings["number_of_columns"]
-		# self.lap_mode_label.current_value = self.settings["lap_time_mode"]
 
-		#self.lap_status_label = self.grid.rows[0][self.COL_COMPLETION]
-		#self.lap_status_label.align("right")
 		self.grid.set_texts(1, "#", "Name", "Car", "Laps", "Completion", "+Lead", "+Prev", "+You", "Splits", "Curr", "Last", "Best")
 		for cols in self.grid.rows[self.HEADER_ROWS:]:
 			# cols[self.COL_POSITION].align("right")
@@ -140,15 +130,8 @@ class Ka0sLeaderboardApp(Control):
 		self.refresh_opacity()
 		self.ops_delta.on_update(dt)
 
-		# number_of_laps = info.graphics.numberOfLaps if info.graphics.numberOfLaps > 0 else "-"
-		# self.lap_status_label.set_text(
-		#    "{} Lap: {}/{}".format(
-		#        time_left_as_string(),
-		#        self.ops_delta.race_statuses[0].completed_laps, number_of_laps
-		#    )
-		#)
 		opponents = self.ops_delta.calc_deltas(dt, include_leader=True, limit=self.pos_count_label.current_value)
-		# lap_mode = self.lap_mode_label.current_value
+
 		for i, cols in enumerate(self.grid.rows[self.HEADER_ROWS:]):
 			if i >= len(opponents):
 				self.grid.clear_row(i + self.HEADER_ROWS)
@@ -188,7 +171,7 @@ class Ka0sLeaderboardApp(Control):
 	# -------------------------------------
 	def toggle_mode(self):
 	# -------------------------------------
-		log("Toggle mode")
+		log("KLB | Toggle mode")
 		self.mode_label.toggle()
 		self.ops_delta.toggle_mode(self.mode_label.current_value)
 
@@ -198,12 +181,6 @@ class Ka0sLeaderboardApp(Control):
 		self.columns_label.toggle()
 		self.settings["number_of_columns"] = self.columns_label.current_value
 		self.update_grid_visibility()
-
-	# -------------------------------------
-	# def toggle_lap_time(self):
-	# -------------------------------------
-	# self.lap_mode_label.toggle()
-	#    self.settings["lap_time_mode"] = self.lap_mode_label.current_value
 
 	# -------------------------------------
 	def toggle_pos_count(self):
@@ -237,11 +214,6 @@ def toggle_mode(*args):
 def toggle_columns(*args):
 # -------------------------------------
 	app.toggle_columns()
-
-# -------------------------------------
-# def toggle_lap_time(*args):
-# -------------------------------------
-	# app.toggle_lap_time()
 
 # -------------------------------------
 def toggle_pos_count(*args):

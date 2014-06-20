@@ -176,10 +176,9 @@ class BestLapData(MultiLapData):
 	# -------------------------------------
 		from .utils import log
 
-		log("New lap %s %s %s" % (race_status.car_id, race_status.completed_laps, race_status.best_lap))
+		log("KLB | New lap %s %s %s" % (race_status.car_id, race_status.completed_laps, race_status.best_lap))
 		if not self.best_lap_time or race_status.best_lap < self.best_lap_time:
 			self.best_lap_time = race_status.best_lap
-			log("Update lap data")
 			self.best_lap_data = self.last_lap_data
 			self.last_lap_data = LapData(self._resolution_ms)
 			if not len(self.best_lap_data):
