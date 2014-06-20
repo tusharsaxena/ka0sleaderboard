@@ -62,7 +62,7 @@ N_COLUMNS_VALUES = [12, 11, 10, 9, 8, 7, 6, 5]
 
 NUMBER_ROWS_VARIANTS = [2, 3, 4, 5, 6, 7, 8, 9, 10]
 
-DEFAULT_SETTINGS = {"number_of_positions": 5,"number_of_columns": 12,"lap_time_mode": "best_lap"}
+DEFAULT_SETTINGS = {"number_of_positions": 5, "number_of_columns": 12, "lap_time_mode": "best_lap"}
 
 # -------------------------------------
 class Ka0sLeaderboardApp(Control):
@@ -98,10 +98,7 @@ class Ka0sLeaderboardApp(Control):
 		n_labels = self.HEADER_ROWS + max(NUMBER_ROWS_VARIANTS)
 		self.grid_top_offset = TOP_OFFSET + BORDER * 2
 		self.max_height = self.grid_top_offset + ROW_HEIGHT * n_labels
-		self.set_size(WIDTH, self.max_height).hide_icon().hide_title() \
-			.set_bg_opacity(WINDOW_OPACITY) \
-			.set_border(0)
-
+		self.set_size(WIDTH, self.max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
 		self.grid = Grid(n_labels, len(COL_WIDTHS), ROW_HEIGHT, COL_WIDTHS, font_size=FONT_SIZE, x=BORDER, y=BORDER + TOP_OFFSET)
 		self.mode_label = ToggleableLabelAdapter(self.grid.rows[0][0], DELTA_MODE_TEXTS, DELTA_MODE_VALUES)
 		self.mode_label.add_click_listener(toggle_mode)
@@ -152,14 +149,13 @@ class Ka0sLeaderboardApp(Control):
 					delta_color = position_color
 			rs = self.ops_delta.race_statuses[opponent.id]
 			cols[self.COL_POSITION].set_text("%-2d" % (opponent.grid_pos + 1)).set_color(position_color)
-			# cols[self.COL_SIGN].set_text("+" if sign > 0 else "-").set_color(delta_color)
 			cols[self.COL_DIFF_LEAD].set_text('+' + delta).set_color(delta_color)
 			cols[self.COL_DIFF_PREV].set_text('+' + delta).set_color(delta_color)
 			cols[self.COL_DIFF_YOU].set_text('+' + delta).set_color(delta_color)
 			cols[self.COL_NAME].set_text(rs.driver_name).set_color(row_color)
 			cols[self.COL_CAR].set_text(rs.car_name).set_color(row_color)
-			col_split_formatted_string = '%d %s' % (rs.inprogress_split, str(rs.live_splits))
-			cols[self.COL_SPLITS].set_text(col_split_formatted_string).set_color(row_color)
+			col_splits_formatted_string = '%d %s' % (rs.inprogress_split, str(rs.live_splits))
+			cols[self.COL_SPLITS].set_text(col_splits_formatted_string).set_color(row_color)
 			col_laps_formatted_string = '%02d/%02d' % (rs.completed_laps, rs.number_of_laps)
 			cols[self.COL_LAPS].set_text(col_laps_formatted_string).set_color(row_color)
 			col_completion_formatted_string = '%02.2f|%05.2f%%' % (round((rs.completed_laps + rs.position), 2), round(rs.completion, 2))

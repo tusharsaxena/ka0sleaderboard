@@ -151,7 +151,6 @@ class SimInfo:
 # -------------------------------------
 # Main
 # -------------------------------------
-
 # make _char_p properties return unicode strings
 for cls in (SPageFilePhysics, SPageFileGraphic, SPageFileStatic):
 	for name, typ in cls._fields_:
@@ -165,7 +164,6 @@ for cls in (SPageFilePhysics, SPageFileGraphic, SPageFileStatic):
 				property(functools.partial(getter, name=name)))
 
 info = SimInfo()
-
 
 # -------------------------------------
 def demo():
