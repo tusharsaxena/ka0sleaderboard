@@ -1,1 +1,1 @@
-Coming Soon TM
+Coming Soon (TM)
