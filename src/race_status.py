@@ -77,6 +77,8 @@ class RaceStatus:
 			self.first_line_crossed = True
 		if self.first_line_crossed == True:
 			self.completion = (self.completed_laps + self.position) / self.number_of_laps * 100
+		else:
+			self.completion = (1 - self.position) / self.number_of_laps * 100 * -1
 
 		self.last_splits = ac.getLastSplits(self.car_id)
 		self.current_splits = ac.getCurrentSplits(self.car_id)

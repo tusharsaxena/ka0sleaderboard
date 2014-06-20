@@ -19,27 +19,27 @@ from .gui.colors import RGB
 # -------------------------------------
 
 NAME = "Ka0s Leaderboard"
-WINDOW_OPACITY = 0.5
+WINDOW_OPACITY = 0.7
 FONT_SIZE = 12
 X = FONT_SIZE / 1.8  # approx letter width
 ROW_HEIGHT = 16
-# pos, name, car, laps, completion, +lead, +prev, +you, splits, current lap, last lap, best lap
-COL_WIDTHS = (X * 2, X * 18, X * 15, X * 6, X * 12, X * 7, X * 7, X * 7, X * 30, X * 9, X * 9, X * 9)
+# pos, name, car, laps, completion, sign lead, diff lead, sign prev, diff prev, sign you, diff you, splits, current lap, last lap, best lap, misc
+COL_WIDTHS = (X * 2, X * 18, X * 15, X * 8, X * 8, X * 1, X * 8, X * 1, X * 8, X * 1, X * 9, X * 21, X * 9, X * 9, X * 9, X * 30)
 BORDER = 5
 TOP_OFFSET = 0
 PIN_WIDTH = 10
 WIDTH = sum(COL_WIDTHS) + BORDER + PIN_WIDTH
 
 # Delta coloring modes:
-MODE_NO_ROC_DELTA = 1  # don use delta rate of change (delta of delta)
-MODE_ROC_DELTA_FULL = 1  # color according to roc (smoothly from red to green, like in Rivali Delta) - default
-MODE_ROC_DELTA_ONLY_DIRECTION = 2  # use only roc sign (improving - green, else - red)
+#MODE_NO_ROC_DELTA = 0  # don use delta rate of change (delta of delta)
+#MODE_ROC_DELTA_FULL = 1  # color according to roc (smoothly from red to green, like in Rivali Delta) - default
+#MODE_ROC_DELTA_ONLY_DIRECTION = 2  # use only roc sign (improving - green, else - red)
 
-COLORING_MODE = MODE_ROC_DELTA_FULL
-ROC_FACTOR = 10  # how fast color chages, bigger - faster
+#COLORING_MODE = MODE_NO_ROC_DELTA
+#ROC_FACTOR = 10  # how fast color changes, bigger - faster
 
-COLOR_LEAD = RGB(0, 255, 0)
-COLOR_LOOSE = RGB(250, 60, 60)
+#COLOR_LEAD = RGB(0, 255, 0)
+#COLOR_LOOSE = RGB(250, 60, 60)
 COLOR_TEXT = RGB(255, 255, 255)
 COLOR_SELF = RGB(245, 245, 103)
 COLOR_TOGGLEABLE = RGB(85, 171, 140)
@@ -62,13 +62,21 @@ COL_NAME = 1
 COL_CAR = 2
 COL_LAPS = 3
 COL_COMPLETION = 4
-COL_DIFF_LEAD = 5
-COL_DIFF_PREV = 6
-COL_DIFF_YOU = 7
-COL_SPLITS = 8
-COL_CURR_LAP = 9
-COL_LAST_LAP = 10
-COL_BEST_LAP = 11
+COL_SIGN_LEAD = 5
+COL_DIFF_LEAD = 6
+COL_SIGN_PREV = 7
+COL_DIFF_PREV = 8
+COL_SIGN_YOU = 9
+COL_DIFF_YOU = 10
+COL_SPLITS = 11
+COL_CURR_LAP = 12
+COL_LAST_LAP = 13
+COL_BEST_LAP = 14
+COL_MISC = 15
+
+N_LABELS = HEADER_ROWS + max(NUMBER_ROWS_VARIANTS)
+GRID_TOP_OFFSET = TOP_OFFSET + BORDER * 2
+MAX_HEIGHT = GRID_TOP_OFFSET + ROW_HEIGHT * N_LABELS
 
 # -------------------------------------
 # race_status.py

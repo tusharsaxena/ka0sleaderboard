@@ -17,8 +17,8 @@ import ac
 import os
 
 from .config import *
-from .delta_roc import roc_to_color
-from .gui.colors import FloatRGB
+#from .delta_roc import roc_to_color
+#from .gui.colors import FloatRGB
 from .gui.widgets import Control, Grid, time_to_string, ToggleableLabelAdapter
 from .opponents import OpponentsDelta
 from .settings import Settings
@@ -43,17 +43,17 @@ class Ka0sLeaderboardApp(Control):
 	def on_startup(self, ac_version):
 	# -------------------------------------
 		log("On startup, session: {}".format(info.graphics.session))
-		n_labels = HEADER_ROWS + max(NUMBER_ROWS_VARIANTS)
-		self.grid_top_offset = TOP_OFFSET + BORDER * 2
-		self.max_height = self.grid_top_offset + ROW_HEIGHT * n_labels
-		self.set_size(WIDTH, self.max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
-		self.grid = Grid(n_labels, len(COL_WIDTHS), ROW_HEIGHT, COL_WIDTHS, font_size=FONT_SIZE, x=BORDER, y=BORDER + TOP_OFFSET)
+
+		self.set_size(WIDTH, MAX_HEIGHT).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
+		self.grid = Grid(N_LABELS, len(COL_WIDTHS), ROW_HEIGHT, COL_WIDTHS, font_size=FONT_SIZE, x=BORDER, y=BORDER + TOP_OFFSET)
+
 		self.mode_label = ToggleableLabelAdapter(self.grid.rows[0][0], DELTA_MODE_TEXTS, DELTA_MODE_VALUES)
 		self.mode_label.add_click_listener(toggle_mode)
+
 		self.columns_label = ToggleableLabelAdapter(self.grid.rows[0][COL_CAR], N_COLUMNS_TEXTS, N_COLUMNS_VALUES)
 		self.columns_label.add_click_listener(toggle_columns)
-		self.pos_count_label = ToggleableLabelAdapter(self.grid.rows[0][COL_NAME],
-			["#"] * len(NUMBER_ROWS_VARIANTS), NUMBER_ROWS_VARIANTS)
+
+		self.pos_count_label = ToggleableLabelAdapter(self.grid.rows[0][COL_NAME], ["#"] * len(NUMBER_ROWS_VARIANTS), NUMBER_ROWS_VARIANTS)
 		self.pos_count_label.add_click_listener(toggle_pos_count)
 
 		for toggleable in self.mode_label, self.columns_label, self.pos_count_label:
@@ -62,11 +62,13 @@ class Ka0sLeaderboardApp(Control):
 		self.pos_count_label.current_value = self.settings["number_of_positions"]
 		self.columns_label.current_value = self.settings["number_of_columns"]
 
-		self.grid.set_texts(1, "#", "Name", "Car", "Laps", "Completion", "+Lead", "+Prev", "+You", "Splits", "Curr", "Last", "Best")
+		self.grid.set_texts(1, "#", "Name", "Car", "Laps", "Compl", "+", "Lead", "+", "Prev", "+", "You", "Splits", "Curr", "Last", "Best", "Misc")
 		for cols in self.grid.rows[HEADER_ROWS:]:
-			# cols[COL_POSITION].align("right")
-			pass
+			cols[COL_SIGN_LEAD].align("center")
+			cols[COL_SIGN_PREV].align("center")
+			cols[COL_SIGN_YOU].align("center")
 		self.update_grid_visibility()
+
 		return NAME
 
 	# -------------------------------------
@@ -78,39 +80,64 @@ class Ka0sLeaderboardApp(Control):
 		opponents = self.ops_delta.calc_deltas(dt, include_leader=True, limit=self.pos_count_label.current_value)
 
 		for i, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
+
 			if i >= len(opponents):
 				self.grid.clear_row(i + HEADER_ROWS)
 				continue
+
 			opponent = opponents[i]
-			delta = "%04.2f" % abs(opponent.delta) if opponent.delta is not None else "-.--"
-			sign = +1 if opponent.delta is not None and opponent.delta > 0 else -1
+			sign_lead = '+' if opponent.delta_lead is not None and opponent.delta_lead >= 0 else '-'
+			delta_lead = "%07.3f" % abs(opponent.delta_lead) if opponent.delta_lead is not None else "+000.000"
+			sign_prev = '+' if opponent.delta_prev is not None and opponent.delta_prev >= 0 else '-'
+			delta_prev = "%07.3f" % abs(opponent.delta_prev) if opponent.delta_prev is not None else "+000.000"
+			sign_you = '+' if opponent.delta_you is not None and opponent.delta_you >= 0 else '-'
+			delta_you = "%07.3f" % abs(opponent.delta_you) if opponent.delta_you is not None else "+000.000"
+
 			if opponent.id == 0:
-				delta_color = position_color = row_color = COLOR_SELF
+				#delta_color_lead = delta_color_prev = delta_color_you = position_color = row_color = COLOR_SELF
+				row_color = COLOR_SELF
 			else:
 				row_color = COLOR_TEXT
-				position_color = COLOR_LEAD if sign > 0 else COLOR_LOOSE
+				#position_color = COLOR_LEAD if sign > 0 else COLOR_LOOSE
+				"""
 				if COLORING_MODE == MODE_ROC_DELTA_FULL:
-					delta_color = FloatRGB(*roc_to_color(opponent.roc, ROC_FACTOR))
+					delta_color_lead = FloatRGB(*roc_to_color(opponent.roc_lead, ROC_FACTOR))
+					delta_color_prev = FloatRGB(*roc_to_color(opponent.roc_prev, ROC_FACTOR))
+					delta_color_you = FloatRGB(*roc_to_color(opponent.roc_you, ROC_FACTOR))
 				elif COLORING_MODE == MODE_ROC_DELTA_ONLY_DIRECTION:
-					delta_color = COLOR_LEAD if opponent.roc >= 0 else COLOR_LOOSE
+					delta_color_lead = COLOR_LEAD if opponent.roc_lead >= 0 else COLOR_LOOSE
+					delta_color_prev = COLOR_LEAD if opponent.roc_prev >= 0 else COLOR_LOOSE
+					delta_color_you = COLOR_LEAD if opponent.roc_you >= 0 else COLOR_LOOSE
 				else:
-					delta_color = position_color
+					delta_color_lead = position_color
+					delta_color_prev = position_color
+					delta_color_you = position_color
+				"""
+
 			rs = self.ops_delta.race_statuses[opponent.id]
-			cols[COL_POSITION].set_text("%-2d" % (opponent.grid_pos + 1)).set_color(position_color)
-			cols[COL_DIFF_LEAD].set_text('+' + delta).set_color(delta_color)
-			cols[COL_DIFF_PREV].set_text('+' + delta).set_color(delta_color)
-			cols[COL_DIFF_YOU].set_text('+' + delta).set_color(delta_color)
+
+			# Set label texts
+			cols[COL_POSITION].set_text("%-2d" % (opponent.grid_pos + 1)).set_color(row_color)
 			cols[COL_NAME].set_text(rs.driver_name).set_color(row_color)
 			cols[COL_CAR].set_text(rs.car_name).set_color(row_color)
-			col_splits_formatted_string = '%d %s' % (rs.inprogress_split, str(rs.live_splits))
-			cols[COL_SPLITS].set_text(col_splits_formatted_string).set_color(row_color)
-			col_laps_formatted_string = '%02d/%02d' % (rs.completed_laps, rs.number_of_laps)
+			col_laps_formatted_string = '%03d/%03d' % (rs.completed_laps, rs.number_of_laps)
 			cols[COL_LAPS].set_text(col_laps_formatted_string).set_color(row_color)
-			col_completion_formatted_string = '%02.2f|%05.2f%%' % (round((rs.completed_laps + rs.position), 2), round(rs.completion, 2))
+			col_completion_formatted_string = '%06.2f%%' % (rs.completion)
+			log(str(rs.completion) + ' | ' +col_completion_formatted_string)
 			cols[COL_COMPLETION].set_text(col_completion_formatted_string).set_color(row_color)
+			cols[COL_SIGN_LEAD].set_text(sign_lead).set_color(row_color)
+			cols[COL_DIFF_LEAD].set_text(delta_lead).set_color(row_color)
+			cols[COL_SIGN_PREV].set_text(sign_prev).set_color(row_color)
+			cols[COL_DIFF_PREV].set_text(delta_prev).set_color(row_color)
+			cols[COL_SIGN_YOU].set_text(sign_you).set_color(row_color)
+			cols[COL_DIFF_YOU].set_text(delta_you).set_color(row_color)
+			col_splits_formatted_string = '%s' % (str(rs.live_splits))
+			cols[COL_SPLITS].set_text(col_splits_formatted_string).set_color(row_color)
 			cols[COL_CURR_LAP].set_text(time_to_string(rs.current_lap)).set_color(row_color)
 			cols[COL_LAST_LAP].set_text(time_to_string(rs.last_lap)).set_color(row_color)
 			cols[COL_BEST_LAP].set_text(time_to_string(rs.best_lap)).set_color(row_color)
+			col_misc_formatted_string = '%d | %05.2f' % (rs.inprogress_split, round((rs.completed_laps + rs.position), 2))
+			cols[COL_MISC].set_text(col_misc_formatted_string).set_color(row_color)
 
 	# -------------------------------------
 	def toggle_mode(self):
@@ -140,7 +167,7 @@ class Ka0sLeaderboardApp(Control):
 			self.grid.hide_row(i)
 		for i in range(HEADER_ROWS, self.pos_count_label.current_value + HEADER_ROWS):
 			self.grid.show_row(i)
-		self.set_size(self.size.x, self.grid.height + self.grid_top_offset)
+		self.set_size(self.size.x, self.grid.height + GRID_TOP_OFFSET)
 
 		for i in range(self.columns_label.current_value, len(self.grid.rows[0])):
 			self.grid.hide_column(i)
