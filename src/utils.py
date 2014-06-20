@@ -12,10 +12,10 @@
 # Imports
 # -------------------------------------
 
+import ac
 import functools
 import threading
 import traceback
-import ac
 
 # -------------------------------------
 class Signal(object):

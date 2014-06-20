@@ -13,8 +13,8 @@
 # -------------------------------------
 
 import array
-import struct
 import bisect
+import struct
 
 # -------------------------------------
 def interpolate(x, y0, y1, x0, x1):

@@ -14,13 +14,13 @@
 
 from collections import namedtuple
 from functools import partial
+import itertools
 
+from .delta_roc import DeltaROCAggregator
 from .lap_data import MultiLapData, BestLapData
-from .utils import log
 from .race_status import RaceStatus
 from .sim_info import info
-from .delta_roc import DeltaROCAggregator
-import itertools
+from .utils import log
 
 # -------------------------------------
 # Globals

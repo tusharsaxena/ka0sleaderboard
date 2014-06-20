@@ -13,10 +13,9 @@
 # -------------------------------------
 
 import contextlib
+import json
 import os
 import shutil
-import json
-
 
 # -------------------------------------
 class Settings(dict):

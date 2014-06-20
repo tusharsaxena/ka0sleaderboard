@@ -12,9 +12,10 @@
 # Imports
 # -------------------------------------
 
+import ctypes
 import mmap
 import functools
-import ctypes
+
 from ctypes import c_int32, c_float, c_char, c_wchar, c_bool, c_int
 
 # -------------------------------------

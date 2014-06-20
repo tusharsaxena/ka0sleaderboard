@@ -14,17 +14,11 @@
 
 import ac
 import acsys
-
-from .utils import Signal, log
-from .sim_info import info
 import itertools
 
-# -------------------------------------
-# Globals
-# -------------------------------------
-
-PREVIOUS_LAP_SPLITS_DECAY = False
-PREVIOUS_LAP_SPLITS_DECAY_TIME = 10000
+from .config import *
+from .sim_info import info
+from .utils import Signal, log
 
 # -------------------------------------
 class RaceStatus:

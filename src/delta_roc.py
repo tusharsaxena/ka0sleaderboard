@@ -10,7 +10,6 @@
 
 from collections import deque
 
-
 # -------------------------------------
 class DeltaROCAggregator:
 # -------------------------------------
