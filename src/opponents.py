@@ -18,7 +18,6 @@ import itertools
 from collections import namedtuple
 from functools import partial
 
-#from .delta_roc import DeltaROCAggregator
 from .lap_data import MultiLapData, BestLapData
 from .race_status import RaceStatus
 from .sim_info import info
@@ -29,20 +28,16 @@ from .utils import log
 # -------------------------------------
 
 counter = itertools.count()
-#OpponentInfo = namedtuple("OpponentInfo", "id, grid_pos, delta_lead, delta_prev, delta_you, name, roc_lead, roc_prev, roc_you")
 OpponentInfo = namedtuple("OpponentInfo", "id, grid_pos, delta_lead, delta_prev, delta_you, name")
 
 # -------------------------------------
 class OpponentsDelta(object):
 # -------------------------------------
 	# -------------------------------------
-	#def __init__(self, best_mode=False, delta_roc_period=30):
 	def __init__(self, best_mode=False):
 	# -------------------------------------
 		self.lap_datas = []
 		self.race_statuses = []
-		#self.deltas_roc = []
-		#self._delta_roc_period = delta_roc_period
 		self._best_mode = best_mode
 
 	# -------------------------------------
@@ -54,19 +49,15 @@ class OpponentsDelta(object):
 		lap_data_class = BestLapData if self._best_mode else MultiLapData
 		self.lap_datas = [lap_data_class() for _ in range(num_cars)]
 		self.race_statuses = [RaceStatus(i) for i in range(num_cars)]
-		#self.deltas_roc = [DeltaROCAggregator(self._delta_roc_period) for _ in range(num_cars)]
-		#for ld, rs, dr in zip(self.lap_datas, self.race_statuses, self.deltas_roc):
 		for ld, rs, in zip(self.lap_datas, self.race_statuses):
 			rs.on_restart.connect(ld.clear)
 			rs.on_first_line_cross.connect(ld.clear)
-			#rs.on_restart.connect(dr.clear)
 			rs.on_new_lap.connect(partial(ld.on_new_lap, rs))
 
 	# -------------------------------------
 	def toggle_mode(self, is_best_mode):
 	# -------------------------------------
 		# reinit, next on_update will fill all data
-		#self.__init__(is_best_mode, self._delta_roc_period)
 		self.__init__(is_best_mode)
 
 	# -------------------------------------
@@ -169,15 +160,6 @@ class OpponentsDelta(object):
 
 		opponents_info = []
 
-		#log('- - - - - - - - - -')
-		#for grid_pos, op, rs in grid:
-		#	log(str(grid_pos) + str(op))
-		#log('Leader : ' + str(grid[0][1]) + grid[0][2].driver_name)
-
-		#log('- - - - - - - - - -')
-		#log('You    : ' + str(id_you) + " | " + str(time_you) + " | " + status_you.driver_name )
-		#log('Leader : ' + str(id_lead) + " | " + str(time_lead) + " | " + status_lead.driver_name)
-
 		for grid_pos, op, rs in grid:
 			# Calculate metadata for PREV
 			if grid_pos > 0:
@@ -190,13 +172,12 @@ class OpponentsDelta(object):
 			lap_data_prev = self.lap_datas[id_prev]
 			laps_prev, position_prev = status_prev.completed_laps, status_prev.position
 			time_prev = status_prev.current_lap if self._best_mode else status_prev.total_time
-			#grid_pos_prev = 0
 
 			if self._best_mode:
 				time_delta_lead = self.lap_datas[op].best_time_at_position(position_lead)
 				time_delta_prev = self.lap_datas[op].best_time_at_position(position_prev)
 				time_delta_you = self.lap_datas[op].best_time_at_position(position_you)
-				sign = 1
+				sign_lead = sign_prev = sign_you = 1
 			else:
 				# Calculate time_delta for LEAD
 				if grid_pos > grid_pos_lead:
@@ -222,26 +203,19 @@ class OpponentsDelta(object):
 			# Calculate delta for LEAD
 			if time_delta_lead is None:
 				delta_lead = None
-				#roc_lead = 0.0
 			else:
 				delta_lead = (time_lead - time_delta_lead) / 1000.0 * sign_lead
-				#roc_lead = self.deltas_roc[op].update(-delta_lead if not self._best_mode else delta_lead, dt)
 			# Calculate delta for PREV
 			if time_delta_prev is None:
 				delta_prev = None
-				#roc_prev = 0.0
 			else:
 				delta_prev = (time_prev - time_delta_prev) / 1000.0 * sign_prev
-				#roc_prev = self.deltas_roc[op].update(-delta_prev if not self._best_mode else delta_prev, dt)
 			# Calculate delta for YOU
 			if time_delta_you is None:
 				delta_you = None
-				#roc_you = 0.0
 			else:
 				delta_you = (time_you - time_delta_you) / 1000.0 * sign_you
-				#roc_you = self.deltas_roc[op].update(-delta_you if not self._best_mode else delta_you, dt)
 
-			#opponents_info.append(OpponentInfo(op, grid_pos, delta_lead, delta_prev, delta_you, rs.driver_name, roc_lead, roc_prev, roc_you))
 			opponents_info.append(OpponentInfo(op, grid_pos, delta_lead, delta_prev, delta_you, rs.driver_name))
 
 		return opponents_info
@@ -250,7 +224,6 @@ class OpponentsDelta(object):
 def _grid_sort_key(e):
 # -------------------------------------
 	rs = e[1]
-	#return -rs.completed_laps, -rs.position
 	return -rs.completed_laps, -rs.completion
 
 # -------------------------------------

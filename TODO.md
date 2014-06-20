@@ -2,17 +2,20 @@
 ------------TODO------------
 ----------------------------
 
-* sim_info.py -> SPageFileGraphic -> (i) isInPit (ii) currentSectorIndex (iii) lastSectorTime
 * sim_info.py -> SPageFileStatic (i) sectorCount (ii) _carModel
 * D:\Games\SteamApps\common\assettocorsa\content\cars\abarth500\ui\ui_car.json
 * D:\Games\SteamApps\common\assettocorsa\content\tracks\nurburgring\ui\ui_track.json
-* how do you invalidate laps?
+* How do you invalidate laps?
 * App icon
 * Clean up code in opponents.py -> calc_deltas_for_grid
-* Add distance based deltas
+* Add distance based deltas and distance driven
+* Remove best_mode from opponents.py
+* Fix configuration in code
+* Build configuration GUI
 
 ----------------------------
 ------------DONE------------
 ----------------------------
 
 * GIT!
+* sim_info.py -> SPageFileGraphic -> (i) isInPit (ii) currentSectorIndex (iii) lastSectorTime ==> Useless

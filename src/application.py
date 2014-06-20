@@ -17,8 +17,6 @@ import ac
 import os
 
 from .config import *
-#from .delta_roc import roc_to_color
-#from .gui.colors import FloatRGB
 from .gui.widgets import Control, Grid, time_to_string, ToggleableLabelAdapter
 from .opponents import OpponentsDelta
 from .settings import Settings
@@ -94,25 +92,9 @@ class Ka0sLeaderboardApp(Control):
 			delta_you = "%07.3f" % abs(opponent.delta_you) if opponent.delta_you is not None else "+000.000"
 
 			if opponent.id == 0:
-				#delta_color_lead = delta_color_prev = delta_color_you = position_color = row_color = COLOR_SELF
 				row_color = COLOR_SELF
 			else:
 				row_color = COLOR_TEXT
-				#position_color = COLOR_LEAD if sign > 0 else COLOR_LOOSE
-				"""
-				if COLORING_MODE == MODE_ROC_DELTA_FULL:
-					delta_color_lead = FloatRGB(*roc_to_color(opponent.roc_lead, ROC_FACTOR))
-					delta_color_prev = FloatRGB(*roc_to_color(opponent.roc_prev, ROC_FACTOR))
-					delta_color_you = FloatRGB(*roc_to_color(opponent.roc_you, ROC_FACTOR))
-				elif COLORING_MODE == MODE_ROC_DELTA_ONLY_DIRECTION:
-					delta_color_lead = COLOR_LEAD if opponent.roc_lead >= 0 else COLOR_LOOSE
-					delta_color_prev = COLOR_LEAD if opponent.roc_prev >= 0 else COLOR_LOOSE
-					delta_color_you = COLOR_LEAD if opponent.roc_you >= 0 else COLOR_LOOSE
-				else:
-					delta_color_lead = position_color
-					delta_color_prev = position_color
-					delta_color_you = position_color
-				"""
 
 			rs = self.ops_delta.race_statuses[opponent.id]
 
