@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 # -----------------------------------------------------------------------------
-# Title       : application.py
+# Title       : race_status.py
 # Author      : aDd1kTeD2Ka0s (add1kted2ka0s@gmail.com)
 # Date        : 20-Jun-2014
 # Description : Ka0s Leaderboard - Race Status
@@ -103,7 +103,7 @@ class RaceStatus:
 		if info.graphics.sessionTimeLeft == inf:
 			if not self._restart_handled:
 				self._reset()
-				log("KLB | on restart {}".format(self.car_id))
+				log("on restart {}".format(self.car_id))
 				self.on_restart.emit()
 				self._restart_handled = True
 		else:
@@ -114,7 +114,7 @@ class RaceStatus:
 			self._lap_handled = True
 			self._last_lap_number = self.completed_laps
 			self._total_time += self.last_lap
-			log("KLB | on new lap {}".format(self.car_id))
+			log("on new lap {}".format(self.car_id))
 			self.on_new_lap.emit()
 		if not is_new_lap:
 			self._lap_handled = False

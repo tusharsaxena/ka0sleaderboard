@@ -41,7 +41,7 @@ class Ka0sLeaderboardApp(Control):
 	# -------------------------------------
 	def on_startup(self, ac_version):
 	# -------------------------------------
-		log("KLB | On startup, session: {}".format(info.graphics.session))
+		log("On startup, session: {}".format(info.graphics.session))
 		n_labels = HEADER_ROWS + max(NUMBER_ROWS_VARIANTS)
 		self.grid_top_offset = TOP_OFFSET + BORDER * 2
 		self.max_height = self.grid_top_offset + ROW_HEIGHT * n_labels
@@ -114,7 +114,7 @@ class Ka0sLeaderboardApp(Control):
 	# -------------------------------------
 	def toggle_mode(self):
 	# -------------------------------------
-		log("KLB | Toggle mode")
+		log("Toggle mode")
 		self.mode_label.toggle()
 		self.ops_delta.toggle_mode(self.mode_label.current_value)
 

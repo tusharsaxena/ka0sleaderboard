@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 # -----------------------------------------------------------------------------
-# Title       : application.py
+# Title       : opponents.py
 # Author      : aDd1kTeD2Ka0s (add1kted2ka0s@gmail.com)
 # Date        : 20-Jun-2014
 # Description : Ka0s Leaderboard - Opponents Data
@@ -12,9 +12,10 @@
 # Imports
 # -------------------------------------
 
+import itertools
+
 from collections import namedtuple
 from functools import partial
-import itertools
 
 from .delta_roc import DeltaROCAggregator
 from .lap_data import MultiLapData, BestLapData
@@ -44,9 +45,9 @@ class OpponentsDelta(object):
 	# -------------------------------------
 	def _init_data(self):
 	# -------------------------------------
-		log("KLB | Session type %s" % info.graphics.session)
+		log("Session type %s" % info.graphics.session)
 		num_cars = info.static.numCars
-		log("KLB | Num cars %s" % num_cars)
+		log("Num cars %s" % num_cars)
 		lap_data_class = BestLapData if self._best_mode else MultiLapData
 		self.lap_datas = [lap_data_class() for _ in range(num_cars)]
 		self.race_statuses = [RaceStatus(i) for i in range(num_cars)]

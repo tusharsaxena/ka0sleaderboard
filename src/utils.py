@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 # -----------------------------------------------------------------------------
-# Title       : application.py
+# Title       : utils.py
 # Author      : aDd1kTeD2Ka0s (add1kted2ka0s@gmail.com)
 # Date        : 20-Jun-2014
 # Description : Ka0s Leaderboard - Utilities
@@ -64,7 +64,7 @@ def async(func):
 # -------------------------------------
 def log(s):
 # -------------------------------------
-	msg = "OD>{}".format(s)
+	msg = "KLB> {}".format(s)
 	ac.log(msg)
 	ac.console(msg)
 
