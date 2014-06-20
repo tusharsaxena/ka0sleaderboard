@@ -6,6 +6,8 @@
 # Author      : aDd1kTeD2Ka0s (add1kted2ka0s@gmail.com)
 # Date        : 20-Jun-2014
 # Description : Ka0s Leaderboard - Sim Info from Shared Memory
+#             : Original code by Rombik
+#             : http://www.assettocorsa.net/forum/index.php?threads/shared-memory-for-python-applications-sim_info-py-for-ac-v0-20.11382/
 # -----------------------------------------------------------------------------
 
 # -------------------------------------
