@@ -1,24 +1,44 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+# -----------------------------------------------------------------------------
+# Title       : application.py
+# Author      : aDd1kTeD2Ka0s (add1kted2ka0s@gmail.com)
+# Date        : 20-Jun-2014
+# Description : Ka0s Leaderboard - Main AC application
+# -----------------------------------------------------------------------------
+
+# -------------------------------------
+# Imports
+# -------------------------------------
+
+# Add User home directory to path
 import sys
+
 sys.path.insert(0, 'apps/python/ka0sleaderboard/DLLs')
 
+# Import log_trackback
 from src.utils import log_traceback
+
 try:
-    from src.application import app
+	from src.application import app
 except:
-    log_traceback()
-    raise
+	log_traceback()
+	raise
 
-
+# -------------------------------------
 def acMain(ac_version):
-    try:
-        return app.on_startup(ac_version)
-    except Exception:
-        log_traceback()
-        raise
+# -------------------------------------
+	try:
+		return app.on_startup(ac_version)
+	except Exception:
+		log_traceback()
+		raise
 
-
+# -------------------------------------
 def acUpdate(dt):
-    try:
-        app.on_update(dt)
-    except Exception:
-        log_traceback()
+# -------------------------------------
+	try:
+		app.on_update(dt)
+	except Exception:
+		log_traceback()
