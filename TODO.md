@@ -12,6 +12,8 @@
 * Remove best_mode from opponents.py
 * Fix configuration in code
 * Build configuration GUI
+* Colors - header rows, alternate rows, player row, best split times
+* Split times in separate columns
 
 ----------------------------
 ------------DONE------------

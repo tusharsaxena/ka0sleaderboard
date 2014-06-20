@@ -105,7 +105,6 @@ class Ka0sLeaderboardApp(Control):
 			col_laps_formatted_string = '%03d/%03d' % (rs.completed_laps, rs.number_of_laps)
 			cols[COL_LAPS].set_text(col_laps_formatted_string).set_color(row_color)
 			col_completion_formatted_string = '%06.2f%%' % (rs.completion)
-			log(str(rs.completion) + ' | ' +col_completion_formatted_string)
 			cols[COL_COMPLETION].set_text(col_completion_formatted_string).set_color(row_color)
 			cols[COL_SIGN_LEAD].set_text(sign_lead).set_color(row_color)
 			cols[COL_DIFF_LEAD].set_text(delta_lead).set_color(row_color)
@@ -124,7 +123,6 @@ class Ka0sLeaderboardApp(Control):
 	# -------------------------------------
 	def toggle_mode(self):
 	# -------------------------------------
-		log("Toggle mode")
 		self.mode_label.toggle()
 		self.ops_delta.toggle_mode(self.mode_label.current_value)
 
