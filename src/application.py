@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+# !/usr/bin/env python
 # -*- coding: utf-8 -*-
 
 # -----------------------------------------------------------------------------
@@ -31,6 +31,7 @@ class Ka0sLeaderboardApp(Control):
 	def __init__(self):
 		# -------------------------------------
 		app_id = ac.newApp(NAME)
+
 		Control.app_id = app_id
 		super().__init__(app_id)
 		self._save_dir = os.path.join(os.path.expanduser("~"), ".AssettoCorsaKa0sLeaderboard")
@@ -40,8 +41,6 @@ class Ka0sLeaderboardApp(Control):
 	# -------------------------------------
 	def on_startup(self, ac_version):
 		# -------------------------------------
-		log("On startup, session: {}".format(info.graphics.session))
-
 		self.set_size(WIDTH, MAX_HEIGHT).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
 		self.grid = Grid(N_LABELS, len(COL_WIDTHS), ROW_HEIGHT, COL_WIDTHS, font_size=FONT_SIZE, x=BORDER, y=BORDER + TOP_OFFSET)
 
@@ -60,11 +59,13 @@ class Ka0sLeaderboardApp(Control):
 		self.pos_count_label.current_value = self.settings["number_of_positions"]
 		self.columns_label.current_value = self.settings["number_of_columns"]
 
-		self.grid.set_texts(1, "#", "Name", "Car", "Laps", "Compl", "+", "Lead", "+", "Prev", "+", "You", "Splits", "Curr", "Last", "Best", "Misc")
-		for cols in self.grid.rows[HEADER_ROWS:]:
-			cols[COL_SIGN_LEAD].align("center")
-			cols[COL_SIGN_PREV].align("center")
-			cols[COL_SIGN_YOU].align("center")
+		# self.grid.set_texts(1, "#", "Name", "Car", "Laps", "Compl", "+", "Lead", "+", "Prev", "+", "You", "Splits", "Curr", "Last", "Best", "Misc")
+		self.grid.set_texts(*((1,) + COL_LABELS))
+
+		#for cols in self.grid.rows[HEADER_ROWS:]:
+		#	cols[COL_SIGN_LEAD].align("center")
+		#	cols[COL_SIGN_PREV].align("center")
+		#	cols[COL_SIGN_YOU].align("center")
 		self.update_grid_visibility()
 
 		return NAME
@@ -72,6 +73,7 @@ class Ka0sLeaderboardApp(Control):
 	# -------------------------------------
 	def on_update(self, dt):
 		# -------------------------------------
+
 		self.refresh_opacity()
 		self.ops_delta.on_update(dt)
 
@@ -92,11 +94,11 @@ class Ka0sLeaderboardApp(Control):
 				row_color = COLOR_TEXT
 
 			sign_lead = '+' if opponent.delta_lead is not None and opponent.delta_lead >= 0 else '-'
-			delta_lead = "%07.3f" % abs(opponent.delta_lead) if opponent.delta_lead is not None else "+000.000"
+			delta_lead = "%s%07.3f" % (sign_lead, abs(opponent.delta_lead)) if opponent.delta_lead is not None else "+000.000"
 			sign_prev = '+' if opponent.delta_prev is not None and opponent.delta_prev >= 0 else '-'
-			delta_prev = "%07.3f" % abs(opponent.delta_prev) if opponent.delta_prev is not None else "+000.000"
+			delta_prev = "%s%07.3f" % (sign_prev, abs(opponent.delta_prev)) if opponent.delta_prev is not None else "+000.000"
 			sign_you = '+' if opponent.delta_you is not None and opponent.delta_you >= 0 else '-'
-			delta_you = "%07.3f" % abs(opponent.delta_you) if opponent.delta_you is not None else "+000.000"
+			delta_you = "%s%07.3f" % (sign_you, abs(opponent.delta_you)) if opponent.delta_you is not None else "+000.000"
 
 			# Set label texts
 			cols[COL_POSITION].set_text("%-2d" % (opponent.grid_pos + 1)).set_color(row_color)
@@ -106,11 +108,11 @@ class Ka0sLeaderboardApp(Control):
 			cols[COL_LAPS].set_text(col_laps_formatted_string).set_color(row_color)
 			col_completion_formatted_string = '%06.2f%%' % (rs.completion)
 			cols[COL_COMPLETION].set_text(col_completion_formatted_string).set_color(row_color)
-			cols[COL_SIGN_LEAD].set_text(sign_lead).set_color(row_color)
+			#cols[COL_SIGN_LEAD].set_text(sign_lead).set_color(row_color)
 			cols[COL_DIFF_LEAD].set_text(delta_lead).set_color(row_color)
-			cols[COL_SIGN_PREV].set_text(sign_prev).set_color(row_color)
+			#cols[COL_SIGN_PREV].set_text(sign_prev).set_color(row_color)
 			cols[COL_DIFF_PREV].set_text(delta_prev).set_color(row_color)
-			cols[COL_SIGN_YOU].set_text(sign_you).set_color(row_color)
+			#cols[COL_SIGN_YOU].set_text(sign_you).set_color(row_color)
 			cols[COL_DIFF_YOU].set_text(delta_you).set_color(row_color)
 			col_splits_formatted_string = '%s' % (str(rs.live_splits))
 			cols[COL_SPLITS].set_text(col_splits_formatted_string).set_color(row_color)
