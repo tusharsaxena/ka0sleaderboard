@@ -28,7 +28,7 @@ NAME = "Ka0s Leaderboard"
 INCLUDE_LEADER = True
 
 # Number of rows to display in the app (excluding the header)
-NUMBER_OF_ROWS = 5
+NUMBER_OF_ROWS = 8
 
 # Toggle whether to keep previous previous lap splits for some time [True|False]
 # True  : Resets previous lap splits 'PREVIOUS_LAP_SPLITS_DECAY_TIME' milliseconds after starting a new lap

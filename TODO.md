@@ -2,7 +2,7 @@
 ------------TODO------------
 ----------------------------
 
-* App icon
+* Add format string in config
 * Colors - header rows, alternate rows, player row, best split times
 * D:\Games\SteamApps\common\assettocorsa\content\cars\abarth500\ui\ui_car.json
 * D:\Games\SteamApps\common\assettocorsa\content\tracks\nurburgring\ui\ui_track.json
@@ -13,6 +13,8 @@
 * Clean up code in opponents.py -> calc_deltas_for_grid
 * Remove best_mode from opponents.py
 * Build configuration GUI
+* Handle replays
+* Handle delta timing better
 
 ----------------------------
 ------------DONE------------
@@ -23,3 +25,5 @@
 * Fix configuration in code
 * sim_info.py -> SPageFileStatic (i) sectorCount (ii) _carModel
 * Split times in separate columns
+* App icon
+  * assettocorsa\content\gui\icons
