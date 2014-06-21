@@ -39,7 +39,8 @@ class RaceStatus:
 		self.track_configuration = ac.getTrackConfiguration(self.car_id)
 		self.driver_name = ac.getDriverName(self.car_id)
 		self.number_of_laps = info.graphics.numberOfLaps if info.graphics.numberOfLaps > 0 else 2
-		self.completion = 0
+		self.completion_lap = 0
+		self.completion_race = 0
 		self.last_splits = ac.getLastSplits(self.car_id)
 		self.current_splits = ac.getCurrentSplits(self.car_id)
 		self.live_splits = ac.getCurrentSplits(self.car_id)
@@ -59,7 +60,8 @@ class RaceStatus:
 		self._total_time = 0
 		self._first_line_handled = False
 		self.first_line_crossed = False
-		self.completion = 0
+		self.completion_lap = 0
+		self.completion_race = 0
 
 	# -------------------------------------
 	def on_update(self, dt, inf=float("inf")):
@@ -77,9 +79,11 @@ class RaceStatus:
 		if self.first_line_crossed == False and self.completed_laps == 0 and self.position <= 0.01:
 			self.first_line_crossed = True
 		if self.first_line_crossed == True:
-			self.completion = (self.completed_laps + self.position) / self.number_of_laps * 100
+			self.completion_lap = self.position  * 100
+			self.completion_race = (self.completed_laps + self.position) / self.number_of_laps * 100
 		else:
-			self.completion = (1 - self.position) / self.number_of_laps * 100 * -1
+			self.completion_lap = (1 - self.position) * 100 * -1
+			self.completion_race = (1 - self.position) / self.number_of_laps * 100 * -1
 
 		self.last_splits = ac.getLastSplits(self.car_id)
 		self.current_splits = ac.getCurrentSplits(self.car_id)

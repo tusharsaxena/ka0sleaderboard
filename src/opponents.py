@@ -224,7 +224,7 @@ class OpponentsDelta(object):
 def _grid_sort_key(e):
 	# -------------------------------------
 	rs = e[1]
-	return -rs.completed_laps, -rs.completion
+	return -rs.completion_race
 
 # -------------------------------------
 def _grid_sort_key_for_best_mode(e):
