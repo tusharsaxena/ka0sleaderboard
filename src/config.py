@@ -40,7 +40,7 @@ PREVIOUS_LAP_SPLITS_DECAY_TIME = 10000
 
 # ---------- Window Settings ----------
 # Window opacity
-WINDOW_OPACITY = 0.7
+WINDOW_OPACITY = 0.8
 
 # Font Size
 FONT_SIZE = 14
@@ -53,13 +53,13 @@ LETTER_WIDTH = FONT_SIZE / 1.8
 ROW_HEIGHT = 16
 
 # Border (in pixels)
-BORDER = 10
+BORDER = 5
 
 # Top Offset (in pixels)
 TOP_OFFSET = 0
 
 # Pin Width (in pixels)
-PIN_WIDTH = 40
+PIN_WIDTH = 35
 
 # -------------- Colors ---------------
 # Text color for player
@@ -69,7 +69,10 @@ COLOR_SELF = RGB(245, 245, 103)
 COLOR_TEXT = RGB(255, 255, 255)
 
 # Background color for header
-COLOR_HEADER = RGB(85, 171, 140)
+COLOR_HEADER = RGB(255, 0, 0)
+
+# Opacity for header
+OPACITY_HEADER = 0.2
 
 # ---------- Column Settings ----------
 # Defines the available columns
@@ -80,6 +83,7 @@ COLOR_HEADER = RGB(85, 171, 140)
 #	},
 # Note : 1. You can _NOT_ create a new column without corresponding changes in the code
 #      : 2. You can play around with the label,width and alignment fields to suit your needs
+#      : 3. COL_SPLIT is a special column, it actually creates 1 column for every sector on the track
 COL_SETTINGS = {
 	'COL_POSITION': {
 		'label': '#',
@@ -145,11 +149,6 @@ COL_SETTINGS = {
 		'label': 'Best',
 		'width': 8,
 		'align': 'right'
-	},
-	'COL_MISC': {
-		'label': 'Misc',
-		'width': 30,
-		'align': 'left'
 	}
 }
 
@@ -157,7 +156,6 @@ COL_SETTINGS = {
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR']
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_COMPLETION_RACE', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
 COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_COMPLETION_RACE', 'COL_DIFF_LEAD', 'COL_DIFF_PREV', 'COL_DIFF_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
-#COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_COMPLETION_RACE', 'COL_DIFF_LEAD', 'COL_DIFF_PREV', 'COL_DIFF_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP', 'COL_MISC']
 
 # -------------------------------------
 # Derived Settings
@@ -177,23 +175,20 @@ for entry_id in COLUMN_LAYOUT:
 	if entry_id == 'COL_SPLIT':
 		for i in range(SPLIT_COUNT):
 			COLUMN_LABELS += (entry['label'] + str(i + 1),)
-			COLUMN_WIDTHS += (LETTER_WIDTH * entry['width'],)
+			COLUMN_WIDTHS += (round(LETTER_WIDTH * entry['width']),)
 			COLUMN_ALIGNS += (entry['align'],)
 			COLUMN_POSITIONS[entry_id + '_' + str(i + 1)] = column_counter
 			MAX_WIDTH += (LETTER_WIDTH * entry['width'])
 			column_counter += 1
 	else:
 		COLUMN_LABELS += (entry['label'],)
-		COLUMN_WIDTHS += (LETTER_WIDTH * entry['width'],)
+		COLUMN_WIDTHS += (round(LETTER_WIDTH * entry['width']),)
 		COLUMN_ALIGNS += (entry['align'],)
 		COLUMN_POSITIONS[entry_id] = column_counter
 		MAX_WIDTH += (LETTER_WIDTH * entry['width'])
 		column_counter += 1
 
 del column_counter
-
-N_COLUMNS_VALUES = range(0, len(COLUMN_LABELS) + 1)[::-1]
-N_COLUMNS_TEXTS = ["<<"] * len(COLUMN_LABELS)
 
 NUMBER_ROWS_VARIANTS = range(2, 11)
 N_LABELS = HEADER_ROWS + max(NUMBER_ROWS_VARIANTS)

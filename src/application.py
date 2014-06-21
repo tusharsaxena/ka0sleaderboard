@@ -59,6 +59,11 @@ class Ka0sLeaderboardApp(Control):
 				alignment = COLUMN_ALIGNS[column_id]
 				row[column_id].align(alignment)
 
+		# Set header color
+		for row in self.grid.rows[:HEADER_ROWS]:
+			for column_id,column in enumerate(COLUMN_LABELS):
+				row[column_id].set_bg_color(COLOR_HEADER).set_bg_opacity(OPACITY_HEADER)
+
 		# Update grid
 		self.update_grid_visibility()
 
@@ -96,35 +101,28 @@ class Ka0sLeaderboardApp(Control):
 			if 'COL_CAR' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_CAR']].set_text(rs.car_name).set_color(row_color)
 			if 'COL_LAPS' in COLUMN_POSITIONS:
-				#formatted_string = '%03d/%03d' % (rs.completed_laps, rs.number_of_laps)
 				formatted_string = '%d/%d' % (rs.completed_laps, rs.number_of_laps)
 				cols[COLUMN_POSITIONS['COL_LAPS']].set_text(formatted_string).set_color(row_color)
 			if 'COL_COMPLETION_LAP' in COLUMN_POSITIONS:
-				#formatted_string = '%06.2f%%' % (rs.completion_lap)
 				formatted_string = '%.2f%%' % (rs.completion_lap)
 				cols[COLUMN_POSITIONS['COL_COMPLETION_LAP']].set_text(formatted_string).set_color(row_color)
 			if 'COL_COMPLETION_RACE' in COLUMN_POSITIONS:
-				#formatted_string = '%06.2f%%' % (rs.completion_race)
 				formatted_string = '%.2f%%' % (rs.completion_race)
 				cols[COLUMN_POSITIONS['COL_COMPLETION_RACE']].set_text(formatted_string).set_color(row_color)
 			if 'COL_DIFF_LEAD' in COLUMN_POSITIONS:
 				sign_lead = '+' if opponent.delta_lead is not None and opponent.delta_lead >= 0 else '-'
-				#delta_lead = "%s%07.3f" % (sign_lead, abs(opponent.delta_lead)) if opponent.delta_lead is not None else "-.---"
 				delta_lead = "%s%.3f" % (sign_lead, abs(opponent.delta_lead)) if opponent.delta_lead is not None else "+0.000"
 				cols[COLUMN_POSITIONS['COL_DIFF_LEAD']].set_text(delta_lead).set_color(row_color)
 			if 'COL_DIFF_PREV' in COLUMN_POSITIONS:
 				sign_prev = '+' if opponent.delta_prev is not None and opponent.delta_prev >= 0 else '-'
-				#delta_prev = "%s%07.3f" % (sign_prev, abs(opponent.delta_prev)) if opponent.delta_prev is not None else "+000.000"
 				delta_prev = "%s%.3f" % (sign_prev, abs(opponent.delta_prev)) if opponent.delta_prev is not None else "+0.000"
 				cols[COLUMN_POSITIONS['COL_DIFF_PREV']].set_text(delta_prev).set_color(row_color)
 			if 'COL_DIFF_YOU' in COLUMN_POSITIONS:
 				sign_you = '+' if opponent.delta_you is not None and opponent.delta_you >= 0 else '-'
-				#delta_you = "%s%07.3f" % (sign_you, abs(opponent.delta_you)) if opponent.delta_you is not None else "+000.000"
 				delta_you = "%s%.3f" % (sign_you, abs(opponent.delta_you)) if opponent.delta_you is not None else "+0.000"
 				cols[COLUMN_POSITIONS['COL_DIFF_YOU']].set_text(delta_you).set_color(row_color)
 			for i in range(SPLIT_COUNT):
 				if 'COL_SPLIT_%d' % (i + 1) in COLUMN_POSITIONS:
-					#formatted_string = '%07.3f' % (rs.live_splits[i] / 1000)
 					formatted_string = '%.3f' % (rs.live_splits[i] / 1000)
 					cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (i + 1)]].set_text(formatted_string).set_color(row_color)
 			if 'COL_CURR_LAP' in COLUMN_POSITIONS:
@@ -133,9 +131,6 @@ class Ka0sLeaderboardApp(Control):
 				cols[COLUMN_POSITIONS['COL_LAST_LAP']].set_text(time_to_string(rs.last_lap)).set_color(row_color)
 			if 'COL_BEST_LAP' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_BEST_LAP']].set_text(time_to_string(rs.best_lap)).set_color(row_color)
-			if 'COL_MISC' in COLUMN_POSITIONS:
-				formatted_string = '%d | %05.2f' % (rs.inprogress_split, round((rs.completed_laps + rs.position), 2))
-				cols[COLUMN_POSITIONS['COL_MISC']].set_text(formatted_string).set_color(row_color)
 
 	# -------------------------------------
 	def update_grid_visibility(self):
@@ -149,9 +144,9 @@ class Ka0sLeaderboardApp(Control):
 
 # AC doesn't allow do bind callbacks to methods or lambdas :(
 # -------------------------------------
-def toggle_mode(*args):
+#def toggle_mode(*args):
 	# -------------------------------------
-	app.toggle_mode()
+	#app.toggle_mode()
 
 # -------------------------------------
 def time_left_as_string():
