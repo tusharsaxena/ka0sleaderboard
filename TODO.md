@@ -14,6 +14,7 @@
 * Build configuration GUI
 * Colors - header rows, alternate rows, player row, best split times
 * Split times in separate columns
+* Handle car sent to pits
 
 ----------------------------
 ------------DONE------------

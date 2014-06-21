@@ -47,25 +47,29 @@ class Ka0sLeaderboardApp(Control):
 		self.mode_label = ToggleableLabelAdapter(self.grid.rows[0][0], DELTA_MODE_TEXTS, DELTA_MODE_VALUES)
 		self.mode_label.add_click_listener(toggle_mode)
 
-		self.columns_label = ToggleableLabelAdapter(self.grid.rows[0][COL_CAR], N_COLUMNS_TEXTS, N_COLUMNS_VALUES)
+		self.columns_label = ToggleableLabelAdapter(self.grid.rows[0][COL_POSITIONS['COL_CAR']], N_COLUMNS_TEXTS, N_COLUMNS_VALUES)
 		self.columns_label.add_click_listener(toggle_columns)
 
-		self.pos_count_label = ToggleableLabelAdapter(self.grid.rows[0][COL_NAME], ["#"] * len(NUMBER_ROWS_VARIANTS), NUMBER_ROWS_VARIANTS)
+		self.pos_count_label = ToggleableLabelAdapter(self.grid.rows[0][COL_POSITIONS['COL_NAME']], ["#"] * len(NUMBER_ROWS_VARIANTS), NUMBER_ROWS_VARIANTS)
 		self.pos_count_label.add_click_listener(toggle_pos_count)
 
 		for toggleable in self.mode_label, self.columns_label, self.pos_count_label:
 			toggleable.set_bg_color(COLOR_TOGGLEABLE).set_bg_opacity(WINDOW_OPACITY)
 
-		self.pos_count_label.current_value = self.settings["number_of_positions"]
-		self.columns_label.current_value = self.settings["number_of_columns"]
+		# Load Settings
+		#self.pos_count_label.current_value = self.settings["number_of_positions"]
+		#self.columns_label.current_value = self.settings["number_of_columns"]
+		self.pos_count_label.current_value = DEFAULT_SETTINGS["number_of_positions"]
+		self.columns_label.current_value = DEFAULT_SETTINGS["number_of_columns"]
 
-		# self.grid.set_texts(1, "#", "Name", "Car", "Laps", "Compl", "+", "Lead", "+", "Prev", "+", "You", "Splits", "Curr", "Last", "Best", "Misc")
+		# Set column labels
 		self.grid.set_texts(*((1,) + COL_LABELS))
 
-		#for cols in self.grid.rows[HEADER_ROWS:]:
-		#	cols[COL_SIGN_LEAD].align("center")
-		#	cols[COL_SIGN_PREV].align("center")
-		#	cols[COL_SIGN_YOU].align("center")
+		for cols in self.grid.rows[HEADER_ROWS:]:
+			pass
+			#cols[COL_SIGN_LEAD].align("center")
+			#cols[COL_SIGN_PREV].align("center")
+			#cols[COL_SIGN_YOU].align("center")
 		self.update_grid_visibility()
 
 		return NAME
@@ -101,26 +105,24 @@ class Ka0sLeaderboardApp(Control):
 			delta_you = "%s%07.3f" % (sign_you, abs(opponent.delta_you)) if opponent.delta_you is not None else "+000.000"
 
 			# Set label texts
-			cols[COL_POSITION].set_text("%-2d" % (opponent.grid_pos + 1)).set_color(row_color)
-			cols[COL_NAME].set_text(rs.driver_name).set_color(row_color)
-			cols[COL_CAR].set_text(rs.car_name).set_color(row_color)
+			cols[COL_POSITIONS['COL_POSITION']].set_text("%-2d" % (opponent.grid_pos + 1)).set_color(row_color)
+			cols[COL_POSITIONS['COL_NAME']].set_text(rs.driver_name).set_color(row_color)
+			cols[COL_POSITIONS['COL_CAR']].set_text(rs.car_name).set_color(row_color)
 			col_laps_formatted_string = '%03d/%03d' % (rs.completed_laps, rs.number_of_laps)
-			cols[COL_LAPS].set_text(col_laps_formatted_string).set_color(row_color)
+			cols[COL_POSITIONS['COL_LAPS']].set_text(col_laps_formatted_string).set_color(row_color)
 			col_completion_formatted_string = '%06.2f%%' % (rs.completion)
-			cols[COL_COMPLETION].set_text(col_completion_formatted_string).set_color(row_color)
-			#cols[COL_SIGN_LEAD].set_text(sign_lead).set_color(row_color)
-			cols[COL_DIFF_LEAD].set_text(delta_lead).set_color(row_color)
-			#cols[COL_SIGN_PREV].set_text(sign_prev).set_color(row_color)
-			cols[COL_DIFF_PREV].set_text(delta_prev).set_color(row_color)
-			#cols[COL_SIGN_YOU].set_text(sign_you).set_color(row_color)
-			cols[COL_DIFF_YOU].set_text(delta_you).set_color(row_color)
-			col_splits_formatted_string = '%s' % (str(rs.live_splits))
-			cols[COL_SPLITS].set_text(col_splits_formatted_string).set_color(row_color)
-			cols[COL_CURR_LAP].set_text(time_to_string(rs.current_lap)).set_color(row_color)
-			cols[COL_LAST_LAP].set_text(time_to_string(rs.last_lap)).set_color(row_color)
-			cols[COL_BEST_LAP].set_text(time_to_string(rs.best_lap)).set_color(row_color)
+			cols[COL_POSITIONS['COL_COMPLETION']].set_text(col_completion_formatted_string).set_color(row_color)
+			cols[COL_POSITIONS['COL_DIFF_LEAD']].set_text(delta_lead).set_color(row_color)
+			cols[COL_POSITIONS['COL_DIFF_PREV']].set_text(delta_prev).set_color(row_color)
+			cols[COL_POSITIONS['COL_DIFF_YOU']].set_text(delta_you).set_color(row_color)
+			for i in range(SPLIT_COUNT):
+				col_splits_formatted_string = '%07.3f' % (rs.live_splits[i]/1000)
+				cols[COL_POSITIONS['COL_SPLIT_%d'%(i+1)]].set_text(col_splits_formatted_string).set_color(row_color)
+			cols[COL_POSITIONS['COL_CURR_LAP']].set_text(time_to_string(rs.current_lap)).set_color(row_color)
+			cols[COL_POSITIONS['COL_LAST_LAP']].set_text(time_to_string(rs.last_lap)).set_color(row_color)
+			cols[COL_POSITIONS['COL_BEST_LAP']].set_text(time_to_string(rs.best_lap)).set_color(row_color)
 			col_misc_formatted_string = '%d | %05.2f' % (rs.inprogress_split, round((rs.completed_laps + rs.position), 2))
-			cols[COL_MISC].set_text(col_misc_formatted_string).set_color(row_color)
+			cols[COL_POSITIONS['COL_MISC']].set_text(col_misc_formatted_string).set_color(row_color)
 
 	# -------------------------------------
 	def toggle_mode(self):
@@ -153,7 +155,9 @@ class Ka0sLeaderboardApp(Control):
 
 		for i in range(self.columns_label.current_value, len(self.grid.rows[0])):
 			self.grid.hide_column(i)
-		for i in range(COL_DIFF_LEAD, self.columns_label.current_value):
+		for i in range(COL_POSITIONS['COL_DIFF_LEAD'], self.columns_label.current_value):
+		#for i in range(0, self.columns_label.current_value):
+			log(str(i))
 			self.grid.show_column(i)
 		self.set_size(self.grid.width + BORDER + PIN_WIDTH, self.size.y)
 
