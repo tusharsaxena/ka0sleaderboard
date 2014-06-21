@@ -20,31 +20,32 @@ import traceback
 
 # -------------------------------------
 class Signal(object):
-# -------------------------------------
+	# -------------------------------------
+
 	"""
 	Lightweight implementation of Qt Signal Slot for pure Python objects.
 	"""
 
 	# -------------------------------------
 	def __init__(self, *types):
-	# -------------------------------------
+		# -------------------------------------
 		self.slots = []
 		self.types = types  # not really used
 
 	# -------------------------------------
 	def connect(self, callable_slot):
-	# -------------------------------------
+		# -------------------------------------
 		self.slots.append(callable_slot)
 
 	# -------------------------------------
 	def emit(self, *args, **kwargs):
-	# -------------------------------------
+		# -------------------------------------
 		for slot in self.slots:
 			slot(*args, **kwargs)
 
 	# -------------------------------------
 	def disconnect(self, callable_slot):
-	# -------------------------------------
+		# -------------------------------------
 		try:
 			self.slots.remove(callable_slot)
 		except ValueError:
@@ -52,7 +53,7 @@ class Signal(object):
 
 # -------------------------------------
 def async(func):
-# -------------------------------------
+	# -------------------------------------
 	@functools.wraps(func)
 	def wrapper(*args, **kwargs):
 		t = threading.Thread(target=func, args=args, kwargs=kwargs)
@@ -64,14 +65,14 @@ def async(func):
 
 # -------------------------------------
 def log(s):
-# -------------------------------------
+	# -------------------------------------
 	msg = "KLB> {}".format(s)
 	ac.log(msg)
 	ac.console(msg)
 
 # -------------------------------------
 def funclog(func):
-# -------------------------------------
+	# -------------------------------------
 	@functools.wraps(func)
 	def wrapper(*args, **kwargs):
 		log('Calling: %s(args=%s kwargs=%s)' % (func.__name__, args, kwargs))
@@ -85,7 +86,7 @@ def funclog(func):
 
 # -------------------------------------
 def with_lock(lock_group, lock_class=threading.Lock):
-# -------------------------------------
+	# -------------------------------------
 	registry = getattr(with_lock, "_locks_registry", None)
 	if registry is None:
 		registry = with_lock._locks_registry = {}
@@ -105,6 +106,6 @@ def with_lock(lock_group, lock_class=threading.Lock):
 
 # -------------------------------------
 def log_traceback():
-# -------------------------------------
+	# -------------------------------------
 	msg = "Exception: %s" % traceback.format_exc()
 	log(msg)

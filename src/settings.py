@@ -20,11 +20,11 @@ import shutil
 
 # -------------------------------------
 class Settings(dict):
-# -------------------------------------
+	# -------------------------------------
 
 	# -------------------------------------
 	def __init__(self, filename, defaults=None, auto_save=False):
-	# -------------------------------------
+		# -------------------------------------
 		super().__init__()
 		self.auto_save = auto_save
 		self.filename = filename
@@ -33,7 +33,7 @@ class Settings(dict):
 
 	# -------------------------------------
 	def load(self):
-	# -------------------------------------
+		# -------------------------------------
 		try:
 			with open(self.filename) as f:
 				data = json.load(f)
@@ -43,7 +43,7 @@ class Settings(dict):
 
 	# -------------------------------------
 	def save(self):
-	# -------------------------------------
+		# -------------------------------------
 		dirname = os.path.dirname(self.filename)
 		if dirname:
 			os.makedirs(dirname, exist_ok=True)
@@ -52,7 +52,7 @@ class Settings(dict):
 
 	# -------------------------------------
 	def __setitem__(self, key, value):
-	# -------------------------------------
+		# -------------------------------------
 		super().__setitem__(key, value)
 		if self.auto_save:
 			self.save()
@@ -60,7 +60,7 @@ class Settings(dict):
 # -------------------------------------
 @contextlib.contextmanager
 def atomic_writer(filename, mode='w', suffix=u'.tmp$'):
-# -------------------------------------
+	# -------------------------------------
 	tmp_name = filename + suffix
 	out = open(tmp_name, mode)
 	try:
@@ -74,7 +74,7 @@ def atomic_writer(filename, mode='w', suffix=u'.tmp$'):
 
 # -------------------------------------
 if __name__ == '__main__':
-# -------------------------------------
+	# -------------------------------------
 	s = Settings("d:/tmp/tst.json", {"b": 2})
 	print(s.get("a"), s.get("b"))
 	s["a"] = 1

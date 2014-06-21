@@ -32,17 +32,18 @@ OpponentInfo = namedtuple("OpponentInfo", "id, grid_pos, delta_lead, delta_prev,
 
 # -------------------------------------
 class OpponentsDelta(object):
-# -------------------------------------
+	# -------------------------------------
+
 	# -------------------------------------
 	def __init__(self, best_mode=False):
-	# -------------------------------------
+		# -------------------------------------
 		self.lap_datas = []
 		self.race_statuses = []
 		self._best_mode = best_mode
 
 	# -------------------------------------
 	def _init_data(self):
-	# -------------------------------------
+		# -------------------------------------
 		log("Session type %s" % info.graphics.session)
 		num_cars = info.static.numCars
 		log("Num cars %s" % num_cars)
@@ -56,13 +57,13 @@ class OpponentsDelta(object):
 
 	# -------------------------------------
 	def toggle_mode(self, is_best_mode):
-	# -------------------------------------
+		# -------------------------------------
 		# reinit, next on_update will fill all data
 		self.__init__(is_best_mode)
 
 	# -------------------------------------
 	def get_players(self):
-	# -------------------------------------
+		# -------------------------------------
 		import ac
 
 		result = {}
@@ -74,7 +75,7 @@ class OpponentsDelta(object):
 
 	# -------------------------------------
 	def on_update(self, dt):
-	# -------------------------------------
+		# -------------------------------------
 		# TODO or len(self.race_statuses) != info.static.numCars:
 		# TODO retired car has last lap time 0?
 		if not self.race_statuses:
@@ -87,16 +88,15 @@ class OpponentsDelta(object):
 
 	# -------------------------------------
 	def calc_deltas(self, dt, include_leader=True, limit=4):
-	# -------------------------------------
+		# -------------------------------------
 		own_grid_pos, grid = self._get_grid()
 		grid = self._limit_grid(own_grid_pos, grid, include_leader=include_leader, limit=limit)
 		return self.calc_deltas_for_grid(dt, own_grid_pos, grid)
 
 	# -------------------------------------
 	def _get_grid(self):
-	# -------------------------------------
-		ordered_race_statuses = sorted(enumerate(self.race_statuses),
-			key=_grid_sort_key_for_best_mode if self._best_mode else _grid_sort_key)
+		# -------------------------------------
+		ordered_race_statuses = sorted(enumerate(self.race_statuses), key=_grid_sort_key_for_best_mode if self._best_mode else _grid_sort_key)
 		if self._best_mode:
 			ordered_race_statuses = [(i, rs) for i, rs in ordered_race_statuses if rs.best_lap]
 		own_grid_pos = 0
@@ -109,7 +109,7 @@ class OpponentsDelta(object):
 
 	# -------------------------------------
 	def _limit_grid(self, own_grid_pos, grid_positions, limit=6, include_leader=True):
-	# -------------------------------------
+		# -------------------------------------
 		# TODO: brain dump, fix this mess
 		if len(grid_positions) <= limit:
 			return grid_positions
@@ -141,7 +141,7 @@ class OpponentsDelta(object):
 
 	# -------------------------------------
 	def calc_deltas_for_grid(self, dt, own_grid_pos, grid):
-	# -------------------------------------
+		# -------------------------------------
 		# Calculate metadata for YOU
 		id_you = 0
 		grid_pos_you = own_grid_pos
@@ -222,12 +222,12 @@ class OpponentsDelta(object):
 
 # -------------------------------------
 def _grid_sort_key(e):
-# -------------------------------------
+	# -------------------------------------
 	rs = e[1]
 	return -rs.completed_laps, -rs.completion
 
 # -------------------------------------
 def _grid_sort_key_for_best_mode(e):
-# -------------------------------------
+	# -------------------------------------
 	rs = e[1]
 	return rs.best_lap

@@ -23,10 +23,11 @@ from .utils import Signal, log
 
 # -------------------------------------
 class RaceStatus:
-# -------------------------------------
+	# -------------------------------------
+
 	# -------------------------------------
 	def __init__(self, car_id=0):
-	# -------------------------------------
+		# -------------------------------------
 		self.counter = itertools.count()
 		self.on_new_lap = Signal()
 		self.on_restart = Signal()
@@ -51,7 +52,7 @@ class RaceStatus:
 
 	# -------------------------------------
 	def _reset(self):
-	# -------------------------------------
+		# -------------------------------------
 		self._restart_handled = False
 		self._lap_handled = False
 		self._last_lap_number = 0
@@ -62,7 +63,7 @@ class RaceStatus:
 
 	# -------------------------------------
 	def on_update(self, dt, inf=float("inf")):
-	# -------------------------------------
+		# -------------------------------------
 		self.current_lap = ac.getCarState(self.car_id, acsys.CS.LapTime)
 		if self.current_lap == -1:
 			return
@@ -125,16 +126,16 @@ class RaceStatus:
 	# -------------------------------------
 	@property
 	def session_key(self):
-	# -------------------------------------
+		# -------------------------------------
 		return "-".join([self.track_name, self.track_configuration, self.car_name])
 
 	# -------------------------------------
 	@property
 	def total_time(self):
-	# -------------------------------------
+		# -------------------------------------
 		return self._total_time + self.current_lap
 
 	# -------------------------------------
 	def __str__(self):
-	# -------------------------------------
+		# -------------------------------------
 		return "id: {}, laps: {}, pos: {:.5f}, current: {}, last: {}, best: {}".format(self.car_id, self.completed_laps, self.position, self.current_lap, self.last_lap, self.best_lap)

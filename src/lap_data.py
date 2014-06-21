@@ -19,7 +19,7 @@ import struct
 
 # -------------------------------------
 def interpolate(x, y0, y1, x0, x1):
-# -------------------------------------
+	# -------------------------------------
 	"""
 	Linear interpolation
 	"""
@@ -27,13 +27,14 @@ def interpolate(x, y0, y1, x0, x1):
 
 # -------------------------------------
 class LapData(object):
-# -------------------------------------
+	# -------------------------------------
+
 	# : File format version
 	VERSION = 1
 
 	# -------------------------------------
 	def __init__(self, resolution_ms=10):
-	# -------------------------------------
+		# -------------------------------------
 		"""
 		:param int resolution_ms:
 			Data will be saved only not often than once in this interval,
@@ -49,7 +50,7 @@ class LapData(object):
 
 	# -------------------------------------
 	def add(self, position, time):
-	# -------------------------------------
+		# -------------------------------------
 		self._fix_points_for_wrong_spline()
 		if not self._is_need_to_skip(position, time):
 			self.positions.append(position)
@@ -57,7 +58,7 @@ class LapData(object):
 
 	# -------------------------------------
 	def _fix_points_for_wrong_spline(self):
-	# -------------------------------------
+		# -------------------------------------
 		"""
 		Handles case, when first point has position like 0.9,
 		It happens when spline has wrong start point, e.g. from AI Recorder app
@@ -69,19 +70,19 @@ class LapData(object):
 
 	# -------------------------------------
 	def _is_need_to_skip(self, position, time):
-	# -------------------------------------
+		# -------------------------------------
 		if self.positions:
 			# skip bakwards rides
 			if self.positions[-1] > position:
 				return True
-				# rate limit
+			# rate limit
 			if time - self.times[-1] < self.resolution_ms:
 				return True
 		return False
 
 	# -------------------------------------
 	def time_at_position(self, position, interpolate=interpolate):
-	# -------------------------------------
+		# -------------------------------------
 		times, positions = self.times, self.positions
 		i = bisect.bisect_right(positions, position) - 1
 		if i + 1 >= len(times) or i < 0:
@@ -94,28 +95,28 @@ class LapData(object):
 
 	# -------------------------------------
 	def clear(self):
-	# -------------------------------------
+		# -------------------------------------
 		del self.positions[:]
 		del self.times[:]
 
 	# -------------------------------------
 	def __len__(self):
-	# -------------------------------------
+		# -------------------------------------
 		return len(self.positions)
 
 # -------------------------------------
 class MultiLapData(object):
-# -------------------------------------
+	# -------------------------------------
 	# -------------------------------------
 	def __init__(self, max_laps=3, resolution_ms=10):
-	# -------------------------------------
+		# -------------------------------------
 		self.lap_datas = {}
 		self.max_laps = max_laps
 		self.resolution_ms = resolution_ms
 
 	# -------------------------------------
 	def add(self, lap, position, time):
-	# -------------------------------------
+		# -------------------------------------
 		if lap not in self.lap_datas:
 			self.lap_datas[lap] = LapData(resolution_ms=10)
 			if len(self.lap_datas) > self.max_laps:
@@ -125,32 +126,32 @@ class MultiLapData(object):
 
 	# -------------------------------------
 	def clear(self):
-	# -------------------------------------
+		# -------------------------------------
 		self.lap_datas.clear()
 
 	# -------------------------------------
 	def time_at_position(self, lap, position, default=None):
-	# -------------------------------------
+		# -------------------------------------
 		if lap not in self.lap_datas:
 			return default
 		return self.lap_datas[lap].time_at_position(position)
 
 	# -------------------------------------
 	def __len__(self):
-	# -------------------------------------
+		# -------------------------------------
 		return sum(len(ld) for ld in self.lap_datas.values())
 
 	# -------------------------------------
 	def on_new_lap(self, race_status):
-	# -------------------------------------
+		# -------------------------------------
 		pass
 
 # -------------------------------------
 class BestLapData(MultiLapData):
-# -------------------------------------
+	# -------------------------------------
 	# -------------------------------------
 	def __init__(self, max_laps=3, resolution_ms=10):
-	# -------------------------------------
+		# -------------------------------------
 		super().__init__(max_laps, resolution_ms)
 		self._resolution_ms = resolution_ms
 		self.last_lap_data = LapData(resolution_ms)
@@ -159,22 +160,22 @@ class BestLapData(MultiLapData):
 
 	# -------------------------------------
 	def add(self, lap, position, time):
-	# -------------------------------------
+		# -------------------------------------
 		self.last_lap_data.add(position, time)
 
 	# -------------------------------------
 	def time_at_position(self, lap, position, default=None):
-	# -------------------------------------
+		# -------------------------------------
 		return self.last_lap_data.time_at_position(position)
 
 	# -------------------------------------
 	def best_time_at_position(self, position):
-	# -------------------------------------
+		# -------------------------------------
 		return self.best_lap_data.time_at_position(position)
 
 	# -------------------------------------
 	def on_new_lap(self, race_status):
-	# -------------------------------------
+		# -------------------------------------
 		from .utils import log
 
 		log("New lap %s %s %s" % (race_status.car_id, race_status.completed_laps, race_status.best_lap))
@@ -187,5 +188,5 @@ class BestLapData(MultiLapData):
 
 	# -------------------------------------
 	def clear(self):
-	# -------------------------------------
+		# -------------------------------------
 		self.last_lap_data.clear()

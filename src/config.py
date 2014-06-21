@@ -48,10 +48,10 @@ INCLUDE_LEADER = True
 DELTA_MODE_TEXTS = ["R", "H"]
 DELTA_MODE_VALUES = [False, True]
 
-N_COLUMNS_VALUES = range(5,len(COL_WIDTHS)+1)[::-1]
+N_COLUMNS_VALUES = range(5, len(COL_WIDTHS) + 1)[::-1]
 N_COLUMNS_TEXTS = ["<<"] * len(COL_WIDTHS)
 
-NUMBER_ROWS_VARIANTS = range(2,11)
+NUMBER_ROWS_VARIANTS = range(2, 11)
 
 DEFAULT_SETTINGS = {"number_of_positions": 5, "number_of_columns": 12, "lap_time_mode": "best_lap"}
 

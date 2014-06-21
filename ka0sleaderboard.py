@@ -27,9 +27,9 @@ except:
 	log_traceback()
 	raise
 
-# -------------------------------------
+#-------------------------------------
 def acMain(ac_version):
-# -------------------------------------
+	#-------------------------------------
 	try:
 		return app.on_startup(ac_version)
 	except Exception:
@@ -38,7 +38,7 @@ def acMain(ac_version):
 
 # -------------------------------------
 def acUpdate(dt):
-# -------------------------------------
+	# -------------------------------------
 	try:
 		app.on_update(dt)
 	except Exception:

@@ -25,21 +25,21 @@ from .utils import log
 
 # -------------------------------------
 class Ka0sLeaderboardApp(Control):
-# -------------------------------------
+	# -------------------------------------
 
 	# -------------------------------------
 	def __init__(self):
-	# -------------------------------------
+		# -------------------------------------
 		app_id = ac.newApp(NAME)
 		Control.app_id = app_id
 		super().__init__(app_id)
-		self._save_dir = os.path.join(os.path.expanduser("~"), ".AssetoCorsaKa0sLeaderboard")
+		self._save_dir = os.path.join(os.path.expanduser("~"), ".AssettoCorsaKa0sLeaderboard")
 		self.settings = Settings(os.path.join(self._save_dir, "settings.json"), DEFAULT_SETTINGS, auto_save=True)
 		self.ops_delta = OpponentsDelta(best_mode=False)
 
 	# -------------------------------------
 	def on_startup(self, ac_version):
-	# -------------------------------------
+		# -------------------------------------
 		log("On startup, session: {}".format(info.graphics.session))
 
 		self.set_size(WIDTH, MAX_HEIGHT).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
@@ -71,7 +71,7 @@ class Ka0sLeaderboardApp(Control):
 
 	# -------------------------------------
 	def on_update(self, dt):
-	# -------------------------------------
+		# -------------------------------------
 		self.refresh_opacity()
 		self.ops_delta.on_update(dt)
 
@@ -84,19 +84,19 @@ class Ka0sLeaderboardApp(Control):
 				continue
 
 			opponent = opponents[i]
-			sign_lead = '+' if opponent.delta_lead is not None and opponent.delta_lead >= 0 else '-'
-			delta_lead = "%07.3f" % abs(opponent.delta_lead) if opponent.delta_lead is not None else "+000.000"
-			sign_prev = '+' if opponent.delta_prev is not None and opponent.delta_prev >= 0 else '-'
-			delta_prev = "%07.3f" % abs(opponent.delta_prev) if opponent.delta_prev is not None else "+000.000"
-			sign_you = '+' if opponent.delta_you is not None and opponent.delta_you >= 0 else '-'
-			delta_you = "%07.3f" % abs(opponent.delta_you) if opponent.delta_you is not None else "+000.000"
+			rs = self.ops_delta.race_statuses[opponent.id]
 
 			if opponent.id == 0:
 				row_color = COLOR_SELF
 			else:
 				row_color = COLOR_TEXT
 
-			rs = self.ops_delta.race_statuses[opponent.id]
+			sign_lead = '+' if opponent.delta_lead is not None and opponent.delta_lead >= 0 else '-'
+			delta_lead = "%07.3f" % abs(opponent.delta_lead) if opponent.delta_lead is not None else "+000.000"
+			sign_prev = '+' if opponent.delta_prev is not None and opponent.delta_prev >= 0 else '-'
+			delta_prev = "%07.3f" % abs(opponent.delta_prev) if opponent.delta_prev is not None else "+000.000"
+			sign_you = '+' if opponent.delta_you is not None and opponent.delta_you >= 0 else '-'
+			delta_you = "%07.3f" % abs(opponent.delta_you) if opponent.delta_you is not None else "+000.000"
 
 			# Set label texts
 			cols[COL_POSITION].set_text("%-2d" % (opponent.grid_pos + 1)).set_color(row_color)
@@ -122,27 +122,27 @@ class Ka0sLeaderboardApp(Control):
 
 	# -------------------------------------
 	def toggle_mode(self):
-	# -------------------------------------
+		# -------------------------------------
 		self.mode_label.toggle()
 		self.ops_delta.toggle_mode(self.mode_label.current_value)
 
 	# -------------------------------------
 	def toggle_columns(self):
-	# -------------------------------------
+		# -------------------------------------
 		self.columns_label.toggle()
 		self.settings["number_of_columns"] = self.columns_label.current_value
 		self.update_grid_visibility()
 
 	# -------------------------------------
 	def toggle_pos_count(self):
-	# -------------------------------------
+		# -------------------------------------
 		self.pos_count_label.toggle()
 		self.settings["number_of_positions"] = self.pos_count_label.current_value
 		self.update_grid_visibility()
 
 	# -------------------------------------
 	def update_grid_visibility(self):
-	# -------------------------------------
+		# -------------------------------------
 		for i in range(self.pos_count_label.current_value + HEADER_ROWS, len(self.grid.rows)):
 			self.grid.hide_row(i)
 		for i in range(HEADER_ROWS, self.pos_count_label.current_value + HEADER_ROWS):
@@ -158,22 +158,22 @@ class Ka0sLeaderboardApp(Control):
 # AC doesn't allow do bind callbacks to methods or lambdas :(
 # -------------------------------------
 def toggle_mode(*args):
-# -------------------------------------
+	# -------------------------------------
 	app.toggle_mode()
 
 # -------------------------------------
 def toggle_columns(*args):
-# -------------------------------------
+	# -------------------------------------
 	app.toggle_columns()
 
 # -------------------------------------
 def toggle_pos_count(*args):
-# -------------------------------------
+	# -------------------------------------
 	app.toggle_pos_count()
 
 # -------------------------------------
 def time_left_as_string():
-# -------------------------------------
+	# -------------------------------------
 	try:
 		return time_to_string(int(info.graphics.sessionTimeLeft), include_ms=False)
 	except OverflowError:
