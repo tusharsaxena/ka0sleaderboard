@@ -17,6 +17,8 @@ import array
 import bisect
 import struct
 
+from .utils import log
+
 # -------------------------------------
 def interpolate(x, y0, y1, x0, x1):
 	# -------------------------------------
@@ -95,6 +97,7 @@ class LapData(object):
 		# -------------------------------------
 		del self.positions[:]
 		del self.times[:]
+		log('LapData.clear()')
 
 	# -------------------------------------
 	def __len__(self):
@@ -126,6 +129,7 @@ class MultiLapData(object):
 	def clear(self):
 		# -------------------------------------
 		self.lap_datas.clear()
+		log('MultiLapData.clear()')
 
 	# -------------------------------------
 	def time_at_position(self, lap, position, default=None):
@@ -175,8 +179,6 @@ class BestLapData(MultiLapData):
 	# -------------------------------------
 	def on_new_lap(self, race_status):
 		# -------------------------------------
-		from .utils import log
-
 		log('New lap %s %s %s' % (race_status.car_id, race_status.completed_laps, race_status.best_lap))
 		if not self.best_lap_time or race_status.best_lap < self.best_lap_time:
 			self.best_lap_time = race_status.best_lap
@@ -189,3 +191,4 @@ class BestLapData(MultiLapData):
 	def clear(self):
 		# -------------------------------------
 		self.last_lap_data.clear()
+		log('BestLapData.clear()')

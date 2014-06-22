@@ -30,8 +30,8 @@ class RaceStatus:
 		# -------------------------------------
 		self.counter = itertools.count()
 		self.on_new_lap = Signal()
-		self.on_restart = Signal()
-		self.on_first_line_cross = Signal()
+		#self.on_restart = Signal()
+		#self.on_first_line_cross = Signal()
 
 		self.car_id = car_id
 		self.car_name = ac.getCarName(self.car_id)
@@ -39,6 +39,7 @@ class RaceStatus:
 		self.track_configuration = ac.getTrackConfiguration(self.car_id)
 		self.driver_name = ac.getDriverName(self.car_id)
 		self.number_of_laps = info.graphics.numberOfLaps if info.graphics.numberOfLaps > 0 else 2
+		"""
 		self.completion_lap = 0
 		self.completion_race = 0
 		self.last_splits = ac.getLastSplits(self.car_id)
@@ -49,19 +50,32 @@ class RaceStatus:
 		self.first_line_crossed = False
 		self.position = self.last_lap = self.best_lap = self.current_lap = 0
 		self.completed_laps = 0
-		self._reset()
+		"""
+		self.reset()
 
 	# -------------------------------------
-	def _reset(self):
+	def reset(self):
 		# -------------------------------------
-		self._restart_handled = False
+		#self._restart_handled = False
 		self._lap_handled = False
 		self._last_lap_number = 0
 		self._total_time = 0
 		self._first_line_handled = False
-		self.first_line_crossed = False
+
+		self.completed_laps = 0
 		self.completion_lap = 0
 		self.completion_race = 0
+		self.last_splits = ac.getLastSplits(self.car_id)
+		self.current_splits = ac.getCurrentSplits(self.car_id)
+		self.live_splits = ac.getCurrentSplits(self.car_id)
+		self.split_count = len(ac.getCurrentSplits(self.car_id))
+		self.inprogress_split = 0
+		self.first_line_crossed = False
+		self.position = 0
+		self.last_lap = 0
+		self.best_lap = 0
+		self.current_lap = 0
+		log('RaceStatus.reset()')
 
 	# -------------------------------------
 	def on_update(self, dt, inf=float('inf')):
@@ -108,21 +122,23 @@ class RaceStatus:
 			else:
 				self.live_splits[i] = current_split
 
+		"""
 		if info.graphics.sessionTimeLeft == inf:
 			if not self._restart_handled:
 				self._reset()
-				log('on restart {}'.format(self.car_id))
+				log('Race_status : Restart {}'.format(self.car_id))
 				self.on_restart.emit()
 				self._restart_handled = True
 		else:
 			self._restart_handled = False
+		"""
 
 		is_new_lap = self.completed_laps > self._last_lap_number or (self.current_lap and self.current_lap < 300)
 		if is_new_lap and not self._lap_handled:
 			self._lap_handled = True
 			self._last_lap_number = self.completed_laps
 			self._total_time += self.last_lap
-			log('on new lap {}'.format(self.car_id))
+			log('New lap {}'.format(self.car_id))
 			self.on_new_lap.emit()
 		if not is_new_lap:
 			self._lap_handled = False

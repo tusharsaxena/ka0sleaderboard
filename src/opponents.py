@@ -13,6 +13,7 @@
 # Imports
 # -------------------------------------
 
+import ac
 import itertools
 
 from collections import namedtuple
@@ -21,7 +22,7 @@ from functools import partial
 from .lap_data import MultiLapData, BestLapData
 from .race_status import RaceStatus
 from .sim_info import info
-from .utils import log
+from .utils import Signal, log
 
 # -------------------------------------
 # Globals
@@ -40,20 +41,22 @@ class OpponentsDelta(object):
 		self.lap_datas = []
 		self.race_statuses = []
 		self._best_mode = best_mode
+		#self.on_restart = Signal()
 
 	# -------------------------------------
 	def _init_data(self):
 		# -------------------------------------
-		log('Session type %s' % info.graphics.session)
 		num_cars = info.static.numCars
-		log('Num cars %s' % num_cars)
 		lap_data_class = BestLapData if self._best_mode else MultiLapData
 		self.lap_datas = [lap_data_class() for _ in range(num_cars)]
 		self.race_statuses = [RaceStatus(i) for i in range(num_cars)]
+		self._restart_handled = False
 		for ld, rs, in zip(self.lap_datas, self.race_statuses):
-			rs.on_restart.connect(ld.clear)
-			rs.on_first_line_cross.connect(ld.clear)
+			#self.on_restart.connect(ld.clear)
+			#rs.on_first_line_cross.connect(ld.clear)
 			rs.on_new_lap.connect(partial(ld.on_new_lap, rs))
+		log('Session type %s' % info.graphics.session)
+		log('Num cars %s' % num_cars)
 
 	# -------------------------------------
 	def toggle_mode(self, is_best_mode):
@@ -64,8 +67,6 @@ class OpponentsDelta(object):
 	# -------------------------------------
 	def get_players(self):
 		# -------------------------------------
-		import ac
-
 		result = {}
 		for i in range(1000):
 			name = ac.getDriverName(i)
@@ -74,12 +75,30 @@ class OpponentsDelta(object):
 		return result
 
 	# -------------------------------------
+	def reset(self):
+		# -------------------------------------
+		log('OpponentsDelta.reset')
+		self._restart_handled = False
+		for rs in self.race_statuses:
+			rs.reset()
+		for ld in self.lap_datas:
+			ld.clear()
+
+	# -------------------------------------
 	def on_update(self, dt):
 		# -------------------------------------
 		# TODO or len(self.race_statuses) != info.static.numCars:
 		# TODO retired car has last lap time 0?
 		if not self.race_statuses:
 			self._init_data()
+
+		if info.graphics.sessionTimeLeft == float('inf'):
+			if not self._restart_handled:
+				self.reset()
+				#self.on_restart.emit()
+				self._restart_handled = True
+		else:
+			self._restart_handled = False
 
 		for op, rs in enumerate(self.race_statuses):
 			rs.on_update(dt)
