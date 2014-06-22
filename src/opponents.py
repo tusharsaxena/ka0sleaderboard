@@ -22,7 +22,7 @@ from functools import partial
 from .lap_data import MultiLapData, BestLapData
 from .race_status import RaceStatus
 from .sim_info import info
-from .utils import Signal, log
+from .utils import log
 
 # -------------------------------------
 # Globals
@@ -41,7 +41,6 @@ class OpponentsDelta(object):
 		self.lap_datas = []
 		self.race_statuses = []
 		self._best_mode = best_mode
-		#self.on_restart = Signal()
 
 	# -------------------------------------
 	def _init_data(self):
@@ -52,8 +51,6 @@ class OpponentsDelta(object):
 		self.race_statuses = [RaceStatus(i) for i in range(num_cars)]
 		self._restart_handled = False
 		for ld, rs, in zip(self.lap_datas, self.race_statuses):
-			#self.on_restart.connect(ld.clear)
-			#rs.on_first_line_cross.connect(ld.clear)
 			rs.on_new_lap.connect(partial(ld.on_new_lap, rs))
 		log('Session type %s' % info.graphics.session)
 		log('Num cars %s' % num_cars)
@@ -77,7 +74,6 @@ class OpponentsDelta(object):
 	# -------------------------------------
 	def reset(self):
 		# -------------------------------------
-		log('OpponentsDelta.reset')
 		self._restart_handled = False
 		for rs in self.race_statuses:
 			rs.reset()

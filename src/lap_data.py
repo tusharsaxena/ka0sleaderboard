@@ -42,7 +42,7 @@ class LapData(object):
 		#	per second will be saved, or about 4*2*10 = 80 bytes/second
 		#	default is 10, for more precise data. If you use it for online leaderboard,
 		#	consider greater values.
-		
+
 		self.resolution_ms = resolution_ms
 		self.positions = array.array('f')
 		self.times = array.array('I')
@@ -97,7 +97,6 @@ class LapData(object):
 		# -------------------------------------
 		del self.positions[:]
 		del self.times[:]
-		log('LapData.clear()')
 
 	# -------------------------------------
 	def __len__(self):
@@ -129,7 +128,6 @@ class MultiLapData(object):
 	def clear(self):
 		# -------------------------------------
 		self.lap_datas.clear()
-		log('MultiLapData.clear()')
 
 	# -------------------------------------
 	def time_at_position(self, lap, position, default=None):
@@ -191,4 +189,3 @@ class BestLapData(MultiLapData):
 	def clear(self):
 		# -------------------------------------
 		self.last_lap_data.clear()
-		log('BestLapData.clear()')
