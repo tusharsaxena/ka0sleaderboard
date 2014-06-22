@@ -102,28 +102,28 @@ COL_SETTINGS = {
 		'align': 'right'
 	},
 	'COL_COMPLETION_LAP': {
-		'label': 'Lap%',
+		'label': 'Lap %',
 		'width': 8,
 		'align': 'right'
 	},
 	'COL_COMPLETION_RACE': {
-		'label': 'Race%',
+		'label': 'Race %',
 		'width': 8,
 		'align': 'right'
 	},
 	'COL_DIFF_LEAD': {
 		'label': '+Lead',
-		'width': 8,
+		'width': 9,
 		'align': 'right'
 	},
 	'COL_DIFF_PREV': {
 		'label': '+Prev',
-		'width': 8,
+		'width': 9,
 		'align': 'right'
 	},
 	'COL_DIFF_YOU': {
 		'label': '+You',
-		'width': 8,
+		'width': 9,
 		'align': 'right'
 	},
 	'COL_SPLIT': {

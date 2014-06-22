@@ -4,13 +4,14 @@
 
 * Add format string in config
 * Colors - best split times
-* D:\Games\SteamApps\common\assettocorsa\content\cars\abarth500\ui\ui_car.json
-* D:\Games\SteamApps\common\assettocorsa\content\tracks\nurburgring\ui\ui_track.json
+* Fix car name
+  - D:\Games\SteamApps\common\assettocorsa\content\cars\abarth500\ui\ui_car.json
 * Add distance based deltas and distance driven
+  - D:\Games\SteamApps\common\assettocorsa\content\tracks\nurburgring\ui\ui_track.json
 * Add session delta & predicted lap time
 * Invalid laps -> indictaor
 * Pits -> indicator
-* Clean up code in opponents.py -> calc_deltas_for_grid (i.e. methodify it, instead of repeating the same code 3x)
+* Rename classes to something more meaningful
 * Build configuration GUI
 * Handle replays
 * Handle delta timing better
@@ -25,7 +26,8 @@
 * sim_info.py -> SPageFileStatic (i) sectorCount (ii) _carModel
 * Split times in separate columns
 * App icon
-  * assettocorsa\content\gui\icons
+  - assettocorsa\content\gui\icons
 * Colors - header rows, alternate rows, player row
 * Handle resets better (specifically deltas)
 * Remove best_mode from opponents.py
+* Clean up code in opponents.py -> calc_deltas_for_grid (i.e. methodify it, instead of repeating the same code 3x)

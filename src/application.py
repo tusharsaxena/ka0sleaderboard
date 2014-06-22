@@ -132,7 +132,7 @@ class Ka0sLeaderboardApp(Control):
 				cols[COLUMN_POSITIONS['COL_DIFF_YOU']].set_text(delta_you).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			for i in range(SPLIT_COUNT):
 				if 'COL_SPLIT_%d' % (i + 1) in COLUMN_POSITIONS:
-					formatted_string = '%.3fs' % (rs.live_splits[i] / 1000)
+					formatted_string = '%.3f' % (rs.live_splits[i] / 1000)
 					cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (i + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_CURR_LAP' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_CURR_LAP']].set_text(time_to_string(rs.current_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)

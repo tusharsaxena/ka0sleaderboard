@@ -81,7 +81,6 @@ class OpponentsDelta(object):
 		if info.graphics.sessionTimeLeft == float('inf'):
 			if not self._restart_handled:
 				self.reset()
-				#self.on_restart.emit()
 				self._restart_handled = True
 		else:
 			self._restart_handled = False
@@ -145,21 +144,17 @@ class OpponentsDelta(object):
 	# -------------------------------------
 	def calc_deltas_for_grid(self, dt, own_grid_pos, grid):
 		# -------------------------------------
+		entry = dict()
+
 		# Calculate metadata for YOU
 		id_you = 0
 		grid_pos_you = own_grid_pos
-		status_you = self.race_statuses[id_you]
-		lap_data_you = self.lap_datas[id_you]
-		laps_you, position_you = status_you.completed_laps, status_you.position
-		time_you = status_you.total_time
+		self.calc_deltas_for_grid_build_entry(entry, 'YOU', id_you, grid_pos_you)
 
 		# Calculate metadata for LEAD
 		id_lead = grid[0][1]
 		grid_pos_lead = 0
-		status_lead = self.race_statuses[id_lead]
-		lap_data_lead = self.lap_datas[id_lead]
-		laps_lead, position_lead = status_lead.completed_laps, status_lead.position
-		time_lead = status_lead.total_time
+		self.calc_deltas_for_grid_build_entry(entry, 'LEAD', id_lead, grid_pos_lead)
 
 		opponents_info = []
 
@@ -171,52 +166,47 @@ class OpponentsDelta(object):
 			else:
 				id_prev = id_lead
 				grid_pos_prev = grid_pos_lead
-			status_prev = self.race_statuses[id_prev]
-			lap_data_prev = self.lap_datas[id_prev]
-			laps_prev, position_prev = status_prev.completed_laps, status_prev.position
-			time_prev = status_prev.total_time
+			self.calc_deltas_for_grid_build_entry(entry, 'PREV', id_prev, grid_pos_prev)
 
-			# Calculate time_delta for LEAD
-			if grid_pos > grid_pos_lead:
-				time_delta_lead = lap_data_lead.time_at_position(rs.completed_laps, rs.position)
-				sign_lead = 1
-			else:
-				time_delta_lead = self.lap_datas[op].time_at_position(laps_lead, position_lead)
-				sign_lead = -1
-			# Calculate time_delta for PREV
-			if grid_pos > grid_pos_prev:
-				time_delta_prev = lap_data_prev.time_at_position(rs.completed_laps, rs.position)
-				sign_prev = 1
-			else:
-				time_delta_prev = self.lap_datas[op].time_at_position(laps_prev, position_prev)
-				sign_prev = -1
-			# Calculate time_delta for YOU
-			if grid_pos > grid_pos_you:
-				time_delta_you = lap_data_you.time_at_position(rs.completed_laps, rs.position)
-				sign_you = 1
-			else:
-				time_delta_you = self.lap_datas[op].time_at_position(laps_you, position_you)
-				sign_you = -1
+			# Calculate deltas
+			delta_lead = self.calc_deltas_for_grid_calculation(op, rs, grid_pos, entry['LEAD'])
+			delta_prev = self.calc_deltas_for_grid_calculation(op, rs, grid_pos, entry['PREV'])
+			delta_you = self.calc_deltas_for_grid_calculation(op, rs, grid_pos, entry['YOU'])
 
-			# Calculate delta for LEAD
-			if time_delta_lead is None:
-				delta_lead = None
-			else:
-				delta_lead = (time_lead - time_delta_lead) / 1000.0 * sign_lead
-			# Calculate delta for PREV
-			if time_delta_prev is None:
-				delta_prev = None
-			else:
-				delta_prev = (time_prev - time_delta_prev) / 1000.0 * sign_prev
-			# Calculate delta for YOU
-			if time_delta_you is None:
-				delta_you = None
-			else:
-				delta_you = (time_you - time_delta_you) / 1000.0 * sign_you
-
+			# Build opponents_info object
 			opponents_info.append(OpponentInfo(op, grid_pos, delta_lead, delta_prev, delta_you, rs.driver_name))
 
 		return opponents_info
+
+	# -------------------------------------
+	def calc_deltas_for_grid_build_entry(self, entry, mode, id, grid_pos):
+		# -------------------------------------
+		entry[mode] = dict()
+		entry[mode]['grid_pos'] = grid_pos
+		entry[mode]['lap_datas'] = self.lap_datas[id]
+		entry[mode]['completed_laps'] = self.race_statuses[id].completed_laps
+		entry[mode]['position'] = self.race_statuses[id].position
+		entry[mode]['time'] = self.race_statuses[id].total_time
+
+	# -------------------------------------
+	def calc_deltas_for_grid_calculation(self, op, rs, grid_pos, entry):
+		# -------------------------------------
+
+		# Get time at position
+		if grid_pos > entry['grid_pos']:
+			time_at_position = entry['lap_datas'].time_at_position(rs.completed_laps, rs.position)
+			sign_lead = 1
+		else:
+			time_at_position = self.lap_datas[op].time_at_position(entry['completed_laps'], entry['position'])
+			sign_lead = -1
+
+		# Calculate delta
+		if time_at_position is None:
+			delta = None
+		else:
+			delta = (entry['time'] - time_at_position) / 1000.0 * sign_lead
+
+		return delta
 
 # -------------------------------------
 def _grid_sort_key(e):
