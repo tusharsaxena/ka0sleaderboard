@@ -28,7 +28,7 @@ from .utils import log
 # -------------------------------------
 
 counter = itertools.count()
-OpponentInfo = namedtuple("OpponentInfo", "id, grid_pos, delta_lead, delta_prev, delta_you, name")
+OpponentInfo = namedtuple('OpponentInfo', 'id, grid_pos, delta_lead, delta_prev, delta_you, name')
 
 # -------------------------------------
 class OpponentsDelta(object):
@@ -44,9 +44,9 @@ class OpponentsDelta(object):
 	# -------------------------------------
 	def _init_data(self):
 		# -------------------------------------
-		log("Session type %s" % info.graphics.session)
+		log('Session type %s' % info.graphics.session)
 		num_cars = info.static.numCars
-		log("Num cars %s" % num_cars)
+		log('Num cars %s' % num_cars)
 		lap_data_class = BestLapData if self._best_mode else MultiLapData
 		self.lap_datas = [lap_data_class() for _ in range(num_cars)]
 		self.race_statuses = [RaceStatus(i) for i in range(num_cars)]

@@ -21,10 +21,7 @@ import traceback
 # -------------------------------------
 class Signal(object):
 	# -------------------------------------
-
-	"""
-	Lightweight implementation of Qt Signal Slot for pure Python objects.
-	"""
+	# Lightweight implementation of Qt Signal Slot for pure Python objects.
 
 	# -------------------------------------
 	def __init__(self, *types):
@@ -66,7 +63,7 @@ def async(func):
 # -------------------------------------
 def log(s):
 	# -------------------------------------
-	msg = "KLB> {}".format(s)
+	msg = 'KLB> {}'.format(s)
 	ac.log(msg)
 	ac.console(msg)
 
@@ -87,7 +84,7 @@ def funclog(func):
 # -------------------------------------
 def with_lock(lock_group, lock_class=threading.Lock):
 	# -------------------------------------
-	registry = getattr(with_lock, "_locks_registry", None)
+	registry = getattr(with_lock, '_locks_registry', None)
 	if registry is None:
 		registry = with_lock._locks_registry = {}
 	lock = registry.get(lock_group, None)
@@ -107,5 +104,5 @@ def with_lock(lock_group, lock_class=threading.Lock):
 # -------------------------------------
 def log_traceback():
 	# -------------------------------------
-	msg = "Exception: %s" % traceback.format_exc()
+	msg = 'Exception: %s' % traceback.format_exc()
 	log(msg)

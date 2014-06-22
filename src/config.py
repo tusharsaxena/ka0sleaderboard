@@ -22,7 +22,7 @@ from .gui.colors import RGB
 # ----------- App Settings ------------
 # Name of the App
 # You should not really need to change this =)
-NAME = "Ka0s Leaderboard"
+NAME = 'Ka0s Leaderboard'
 
 # Toggle whether to always include the leader [True|False]
 INCLUDE_LEADER = True
@@ -39,27 +39,15 @@ PREVIOUS_LAP_SPLITS_DECAY = False
 PREVIOUS_LAP_SPLITS_DECAY_TIME = 10000
 
 # ---------- Window Settings ----------
-# Window opacity
 WINDOW_OPACITY = 0.8
+WINDOW_BORDER = 5 # Pixels
+WINDOW_TOP_OFFSET = 0 # Pixels
+WINDOW_PIN_WIDTH = 35 # Pixels
 
-# Font Size
+# ----------- Font Settings -----------
 FONT_SIZE = 14
-
-# Approximate letter width
-# You would need to adjust the divisor if you change FONT_SIZE
-LETTER_WIDTH = FONT_SIZE / 1.8
-
-# Row Height (should be greater than FONT_SIZE)
-ROW_HEIGHT = 16
-
-# Border (in pixels)
-BORDER = 5
-
-# Top Offset (in pixels)
-TOP_OFFSET = 0
-
-# Pin Width (in pixels)
-PIN_WIDTH = 35
+LETTER_WIDTH = FONT_SIZE / 1.8 # Approximate letter width. You would need to adjust the divisor if you change FONT_SIZE
+ROW_HEIGHT = 16 # should be greater than FONT_SIZE
 
 # -------------- Colors ---------------
 # Color settings for header
@@ -114,12 +102,12 @@ COL_SETTINGS = {
 		'align': 'right'
 	},
 	'COL_COMPLETION_LAP': {
-		'label': 'Lap %',
+		'label': 'Lap%',
 		'width': 8,
 		'align': 'right'
 	},
 	'COL_COMPLETION_RACE': {
-		'label': 'Race %',
+		'label': 'Race%',
 		'width': 8,
 		'align': 'right'
 	},
@@ -164,7 +152,7 @@ COL_SETTINGS = {
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR']
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_COMPLETION_RACE', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_COMPLETION_RACE', 'COL_DIFF_LEAD', 'COL_DIFF_PREV', 'COL_DIFF_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
-COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP','COL_DIFF_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
+COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DIFF_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
 
 # -------------------------------------
 # Derived Settings
@@ -174,7 +162,7 @@ HEADER_ROWS = 1
 COLUMN_LABELS = tuple()
 COLUMN_WIDTHS = tuple()
 COLUMN_ALIGNS = tuple()
-MAX_WIDTH = BORDER + PIN_WIDTH
+MAX_WIDTH = WINDOW_BORDER + WINDOW_PIN_WIDTH
 COLUMN_POSITIONS = dict()
 SPLIT_COUNT = len(ac.getCurrentSplits(0))
 column_counter = 0
@@ -201,9 +189,9 @@ del column_counter
 
 NUMBER_ROWS_VARIANTS = range(2, 11)
 N_LABELS = HEADER_ROWS + max(NUMBER_ROWS_VARIANTS)
-GRID_TOP_OFFSET = TOP_OFFSET + BORDER * 2
+GRID_TOP_OFFSET = WINDOW_TOP_OFFSET + WINDOW_BORDER * 2
 MAX_HEIGHT = GRID_TOP_OFFSET + ROW_HEIGHT * N_LABELS
 
 DEFAULT_NUMBER_OF_ROWS = NUMBER_OF_ROWS
 DEFAULT_NUMBER_OF_COLUMNS = len(COLUMN_LABELS)
-DEFAULT_SETTINGS = {"number_of_rows": DEFAULT_NUMBER_OF_ROWS, "number_of_columns": DEFAULT_NUMBER_OF_COLUMNS}
+DEFAULT_SETTINGS = {'number_of_rows': DEFAULT_NUMBER_OF_ROWS, 'number_of_columns': DEFAULT_NUMBER_OF_COLUMNS}

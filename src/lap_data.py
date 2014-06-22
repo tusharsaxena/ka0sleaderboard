@@ -20,9 +20,8 @@ import struct
 # -------------------------------------
 def interpolate(x, y0, y1, x0, x1):
 	# -------------------------------------
-	"""
-	Linear interpolation
-	"""
+	# Linear interpolation
+
 	return y0 + (y1 - y0) * float(x - x0) / (x1 - x0)
 
 # -------------------------------------
@@ -35,18 +34,17 @@ class LapData(object):
 	# -------------------------------------
 	def __init__(self, resolution_ms=10):
 		# -------------------------------------
-		"""
-		:param int resolution_ms:
-			Data will be saved only not often than once in this interval,
-			e.g. if `resolution_ms` is 100, then 1000/100 = 10 records
-			per second will be saved, or about 4*2*10 = 80 bytes/second
-			default is 10, for more preciese data. If you use it for online leaderboard,
-			considere greater values.
-		"""
+		#:param int resolution_ms:
+		#	Data will be saved only not often than once in this interval,
+		#	e.g. if `resolution_ms` is 100, then 1000/100 = 10 records
+		#	per second will be saved, or about 4*2*10 = 80 bytes/second
+		#	default is 10, for more precise data. If you use it for online leaderboard,
+		#	consider greater values.
+		
 		self.resolution_ms = resolution_ms
-		self.positions = array.array("f")
-		self.times = array.array("I")
-		self._header_struct = struct.Struct("II")
+		self.positions = array.array('f')
+		self.times = array.array('I')
+		self._header_struct = struct.Struct('II')
 
 	# -------------------------------------
 	def add(self, position, time):
@@ -59,10 +57,9 @@ class LapData(object):
 	# -------------------------------------
 	def _fix_points_for_wrong_spline(self):
 		# -------------------------------------
-		"""
-		Handles case, when first point has position like 0.9,
-		It happens when spline has wrong start point, e.g. from AI Recorder app
-		"""
+		# Handles case, when first point has position like 0.9,
+		# It happens when spline has wrong start point, e.g. from AI Recorder app
+
 		while self.positions and self.positions[0] > 0.5:
 			# yes, it's not effective, but there shouldn't be many points, so it's ok
 			self.positions.pop(0)
@@ -180,7 +177,7 @@ class BestLapData(MultiLapData):
 		# -------------------------------------
 		from .utils import log
 
-		log("New lap %s %s %s" % (race_status.car_id, race_status.completed_laps, race_status.best_lap))
+		log('New lap %s %s %s' % (race_status.car_id, race_status.completed_laps, race_status.best_lap))
 		if not self.best_lap_time or race_status.best_lap < self.best_lap_time:
 			self.best_lap_time = race_status.best_lap
 			self.best_lap_data = self.last_lap_data

@@ -384,7 +384,7 @@ class ToggleableLabelAdapter(object):
 			self._current_i = current
 		from ..utils import log
 
-		log("toggle %s - %s - %s" % (self._current_i, self.current_value, self.current_text))
+		log('toggle %s - %s - %s' % (self._current_i, self.current_value, self.current_text))
 		self.set_text(self.current_text)
 		return self
 
@@ -464,7 +464,7 @@ class Grid:
 	def clear_row(self, row):
 		# -------------------------------------
 		for cell in self.rows[row]:
-			cell.set_text("")
+			cell.set_text('')
 
 	# -------------------------------------
 	def set_texts(self, row, *texts):
@@ -498,7 +498,7 @@ def time_to_string(t, include_ms=True):
 		mins, x = divmod(x, 60000)
 		secs, ms = divmod(x, 1000)
 		if not include_ms:
-			return "%d:%02d" % (mins, secs)
-		return "%d.%03d" % (secs, ms) if mins == 0 else "%d:%02d.%03d" % (mins, secs, ms)
+			return '%d:%02d' % (mins, secs)
+		return '%d.%03d' % (secs, ms) if mins == 0 else '%d:%02d.%03d' % (mins, secs, ms)
 	except Exception:
-		return "--:--.---"
+		return '--:--.---'

@@ -64,7 +64,7 @@ class RaceStatus:
 		self.completion_race = 0
 
 	# -------------------------------------
-	def on_update(self, dt, inf=float("inf")):
+	def on_update(self, dt, inf=float('inf')):
 		# -------------------------------------
 		self.current_lap = ac.getCarState(self.car_id, acsys.CS.LapTime)
 		if self.current_lap == -1:
@@ -79,7 +79,7 @@ class RaceStatus:
 		if self.first_line_crossed == False and self.completed_laps == 0 and self.position <= 0.01:
 			self.first_line_crossed = True
 		if self.first_line_crossed == True:
-			self.completion_lap = self.position  * 100
+			self.completion_lap = self.position * 100
 			self.completion_race = (self.completed_laps + self.position) / self.number_of_laps * 100
 		else:
 			self.completion_lap = (1 - self.position) * 100 * -1
@@ -111,7 +111,7 @@ class RaceStatus:
 		if info.graphics.sessionTimeLeft == inf:
 			if not self._restart_handled:
 				self._reset()
-				log("on restart {}".format(self.car_id))
+				log('on restart {}'.format(self.car_id))
 				self.on_restart.emit()
 				self._restart_handled = True
 		else:
@@ -122,7 +122,7 @@ class RaceStatus:
 			self._lap_handled = True
 			self._last_lap_number = self.completed_laps
 			self._total_time += self.last_lap
-			log("on new lap {}".format(self.car_id))
+			log('on new lap {}'.format(self.car_id))
 			self.on_new_lap.emit()
 		if not is_new_lap:
 			self._lap_handled = False
@@ -131,7 +131,7 @@ class RaceStatus:
 	@property
 	def session_key(self):
 		# -------------------------------------
-		return "-".join([self.track_name, self.track_configuration, self.car_name])
+		return '-'.join([self.track_name, self.track_configuration, self.car_name])
 
 	# -------------------------------------
 	@property
@@ -142,4 +142,4 @@ class RaceStatus:
 	# -------------------------------------
 	def __str__(self):
 		# -------------------------------------
-		return "id: {}, laps: {}, pos: {:.5f}, current: {}, last: {}, best: {}".format(self.car_id, self.completed_laps, self.position, self.current_lap, self.last_lap, self.best_lap)
+		return 'id: {}, laps: {}, pos: {:.5f}, current: {}, last: {}, best: {}'.format(self.car_id, self.completed_laps, self.position, self.current_lap, self.last_lap, self.best_lap)

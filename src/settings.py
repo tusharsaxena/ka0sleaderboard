@@ -75,11 +75,11 @@ def atomic_writer(filename, mode='w', suffix=u'.tmp$'):
 # -------------------------------------
 if __name__ == '__main__':
 	# -------------------------------------
-	s = Settings("d:/tmp/tst.json", {"b": 2})
-	print(s.get("a"), s.get("b"))
-	s["a"] = 1
+	s = Settings('d:/tmp/tst.json', {'b': 2})
+	print(s.get('a'), s.get('b'))
+	s['a'] = 1
 	s.save()
-	s = Settings("tst.json", auto_save=True)
-	s["c"] = 3
-	s = Settings("tst.json")
-	print(s["c"])
+	s = Settings('tst.json', auto_save=True)
+	s['c'] = 3
+	s = Settings('tst.json')
+	print(s['c'])

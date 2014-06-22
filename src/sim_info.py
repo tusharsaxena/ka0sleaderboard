@@ -136,9 +136,9 @@ class SPageFileStatic(ctypes.Structure):
 class SimInfo:
 	# -------------------------------------
 	def __init__(self):
-		self._acpmf_physics = mmap.mmap(0, ctypes.sizeof(SPageFilePhysics), "acpmf_physics")
-		self._acpmf_graphics = mmap.mmap(0, ctypes.sizeof(SPageFileGraphic), "acpmf_graphics")
-		self._acpmf_static = mmap.mmap(0, ctypes.sizeof(SPageFileStatic), "acpmf_static")
+		self._acpmf_physics = mmap.mmap(0, ctypes.sizeof(SPageFilePhysics), 'acpmf_physics')
+		self._acpmf_graphics = mmap.mmap(0, ctypes.sizeof(SPageFileGraphic), 'acpmf_graphics')
+		self._acpmf_static = mmap.mmap(0, ctypes.sizeof(SPageFileStatic), 'acpmf_static')
 		self.physics = SPageFilePhysics.from_buffer(self._acpmf_physics)
 		self.graphics = SPageFileGraphic.from_buffer(self._acpmf_graphics)
 		self.static = SPageFileStatic.from_buffer(self._acpmf_static)
@@ -158,13 +158,13 @@ class SimInfo:
 # make _char_p properties return unicode strings
 for cls in (SPageFilePhysics, SPageFileGraphic, SPageFileStatic):
 	for name, typ in cls._fields_:
-		if name.startswith("_"):
+		if name.startswith('_'):
 			def getter(self, name=None):
 				value = getattr(self, name)
 				# TODO: real encoding is very strange, it's not utf-8
-				return value.decode("utf-8")
+				return value.decode('utf-8')
 
-			setattr(cls, name.lstrip("_"),
+			setattr(cls, name.lstrip('_'),
 					property(functools.partial(getter, name=name)))
 
 info = SimInfo()
