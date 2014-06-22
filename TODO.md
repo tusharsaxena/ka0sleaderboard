@@ -10,12 +10,10 @@
 * Add session delta & predicted lap time
 * Invalid laps -> indictaor
 * Pits -> indicator
-* Clean up code in opponents.py -> calc_deltas_for_grid
-* Remove best_mode from opponents.py
+* Clean up code in opponents.py -> calc_deltas_for_grid (i.e. methodify it, instead of repeating the same code 3x)
 * Build configuration GUI
 * Handle replays
 * Handle delta timing better
-* Handle resets better (specifically deltas)
 
 ----------------------------
 ------------DONE------------
@@ -29,3 +27,5 @@
 * App icon
   * assettocorsa\content\gui\icons
 * Colors - header rows, alternate rows, player row
+* Handle resets better (specifically deltas)
+* Remove best_mode from opponents.py

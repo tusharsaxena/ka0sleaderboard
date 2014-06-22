@@ -19,10 +19,9 @@ import itertools
 from collections import namedtuple
 from functools import partial
 
-from .lap_data import MultiLapData, BestLapData
+from .lap_data import MultiLapData
 from .race_status import RaceStatus
 from .sim_info import info
-from .utils import log
 
 # -------------------------------------
 # Globals
@@ -36,30 +35,21 @@ class OpponentsDelta(object):
 	# -------------------------------------
 
 	# -------------------------------------
-	def __init__(self, best_mode=False):
+	def __init__(self):
 		# -------------------------------------
 		self.lap_datas = []
 		self.race_statuses = []
-		self._best_mode = best_mode
 
 	# -------------------------------------
 	def _init_data(self):
 		# -------------------------------------
 		num_cars = info.static.numCars
-		lap_data_class = BestLapData if self._best_mode else MultiLapData
+		lap_data_class = MultiLapData
 		self.lap_datas = [lap_data_class() for _ in range(num_cars)]
 		self.race_statuses = [RaceStatus(i) for i in range(num_cars)]
 		self._restart_handled = False
 		for ld, rs, in zip(self.lap_datas, self.race_statuses):
 			rs.on_new_lap.connect(partial(ld.on_new_lap, rs))
-		log('Session type %s' % info.graphics.session)
-		log('Num cars %s' % num_cars)
-
-	# -------------------------------------
-	def toggle_mode(self, is_best_mode):
-		# -------------------------------------
-		# reinit, next on_update will fill all data
-		self.__init__(is_best_mode)
 
 	# -------------------------------------
 	def get_players(self):
@@ -98,7 +88,7 @@ class OpponentsDelta(object):
 
 		for op, rs in enumerate(self.race_statuses):
 			rs.on_update(dt)
-			time = rs.current_lap if self._best_mode else rs.total_time
+			time = rs.total_time
 			self.lap_datas[op].add(rs.completed_laps, rs.position, time)
 
 	# -------------------------------------
@@ -111,9 +101,7 @@ class OpponentsDelta(object):
 	# -------------------------------------
 	def _get_grid(self):
 		# -------------------------------------
-		ordered_race_statuses = sorted(enumerate(self.race_statuses), key=_grid_sort_key_for_best_mode if self._best_mode else _grid_sort_key)
-		if self._best_mode:
-			ordered_race_statuses = [(i, rs) for i, rs in ordered_race_statuses if rs.best_lap]
+		ordered_race_statuses = sorted(enumerate(self.race_statuses), key=_grid_sort_key)
 		own_grid_pos = 0
 		grid_positions = []
 		for grid_pos, (car, status) in enumerate(ordered_race_statuses):
@@ -163,7 +151,7 @@ class OpponentsDelta(object):
 		status_you = self.race_statuses[id_you]
 		lap_data_you = self.lap_datas[id_you]
 		laps_you, position_you = status_you.completed_laps, status_you.position
-		time_you = status_you.current_lap if self._best_mode else status_you.total_time
+		time_you = status_you.total_time
 
 		# Calculate metadata for LEAD
 		id_lead = grid[0][1]
@@ -171,7 +159,7 @@ class OpponentsDelta(object):
 		status_lead = self.race_statuses[id_lead]
 		lap_data_lead = self.lap_datas[id_lead]
 		laps_lead, position_lead = status_lead.completed_laps, status_lead.position
-		time_lead = status_lead.current_lap if self._best_mode else status_lead.total_time
+		time_lead = status_lead.total_time
 
 		opponents_info = []
 
@@ -186,35 +174,30 @@ class OpponentsDelta(object):
 			status_prev = self.race_statuses[id_prev]
 			lap_data_prev = self.lap_datas[id_prev]
 			laps_prev, position_prev = status_prev.completed_laps, status_prev.position
-			time_prev = status_prev.current_lap if self._best_mode else status_prev.total_time
+			time_prev = status_prev.total_time
 
-			if self._best_mode:
-				time_delta_lead = self.lap_datas[op].best_time_at_position(position_lead)
-				time_delta_prev = self.lap_datas[op].best_time_at_position(position_prev)
-				time_delta_you = self.lap_datas[op].best_time_at_position(position_you)
-				sign_lead = sign_prev = sign_you = 1
+			# Calculate time_delta for LEAD
+			if grid_pos > grid_pos_lead:
+				time_delta_lead = lap_data_lead.time_at_position(rs.completed_laps, rs.position)
+				sign_lead = 1
 			else:
-				# Calculate time_delta for LEAD
-				if grid_pos > grid_pos_lead:
-					time_delta_lead = lap_data_lead.time_at_position(rs.completed_laps, rs.position)
-					sign_lead = 1
-				else:
-					time_delta_lead = self.lap_datas[op].time_at_position(laps_lead, position_lead)
-					sign_lead = -1
-				# Calculate time_delta for PREV
-				if grid_pos > grid_pos_prev:
-					time_delta_prev = lap_data_prev.time_at_position(rs.completed_laps, rs.position)
-					sign_prev = 1
-				else:
-					time_delta_prev = self.lap_datas[op].time_at_position(laps_prev, position_prev)
-					sign_prev = -1
-				# Calculate time_delta for YOU
-				if grid_pos > grid_pos_you:
-					time_delta_you = lap_data_you.time_at_position(rs.completed_laps, rs.position)
-					sign_you = 1
-				else:
-					time_delta_you = self.lap_datas[op].time_at_position(laps_you, position_you)
-					sign_you = -1
+				time_delta_lead = self.lap_datas[op].time_at_position(laps_lead, position_lead)
+				sign_lead = -1
+			# Calculate time_delta for PREV
+			if grid_pos > grid_pos_prev:
+				time_delta_prev = lap_data_prev.time_at_position(rs.completed_laps, rs.position)
+				sign_prev = 1
+			else:
+				time_delta_prev = self.lap_datas[op].time_at_position(laps_prev, position_prev)
+				sign_prev = -1
+			# Calculate time_delta for YOU
+			if grid_pos > grid_pos_you:
+				time_delta_you = lap_data_you.time_at_position(rs.completed_laps, rs.position)
+				sign_you = 1
+			else:
+				time_delta_you = self.lap_datas[op].time_at_position(laps_you, position_you)
+				sign_you = -1
+
 			# Calculate delta for LEAD
 			if time_delta_lead is None:
 				delta_lead = None
@@ -240,9 +223,3 @@ def _grid_sort_key(e):
 	# -------------------------------------
 	rs = e[1]
 	return -rs.completion_race
-
-# -------------------------------------
-def _grid_sort_key_for_best_mode(e):
-	# -------------------------------------
-	rs = e[1]
-	return rs.best_lap

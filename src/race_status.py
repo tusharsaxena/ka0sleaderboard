@@ -112,7 +112,6 @@ class RaceStatus:
 			self._lap_handled = True
 			self._last_lap_number = self.completed_laps
 			self._total_time += self.last_lap
-			log('New lap {}'.format(self.car_id))
 			self.on_new_lap.emit()
 		if not is_new_lap:
 			self._lap_handled = False

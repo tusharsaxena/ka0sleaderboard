@@ -17,8 +17,6 @@ import array
 import bisect
 import struct
 
-from .utils import log
-
 # -------------------------------------
 def interpolate(x, y0, y1, x0, x1):
 	# -------------------------------------
@@ -145,47 +143,3 @@ class MultiLapData(object):
 	def on_new_lap(self, race_status):
 		# -------------------------------------
 		pass
-
-# -------------------------------------
-class BestLapData(MultiLapData):
-	# -------------------------------------
-
-	# -------------------------------------
-	def __init__(self, max_laps=3, resolution_ms=10):
-		# -------------------------------------
-		super().__init__(max_laps, resolution_ms)
-		self._resolution_ms = resolution_ms
-		self.last_lap_data = LapData(resolution_ms)
-		self.best_lap_data = self.last_lap_data
-		self.best_lap_time = 0
-
-	# -------------------------------------
-	def add(self, lap, position, time):
-		# -------------------------------------
-		self.last_lap_data.add(position, time)
-
-	# -------------------------------------
-	def time_at_position(self, lap, position, default=None):
-		# -------------------------------------
-		return self.last_lap_data.time_at_position(position)
-
-	# -------------------------------------
-	def best_time_at_position(self, position):
-		# -------------------------------------
-		return self.best_lap_data.time_at_position(position)
-
-	# -------------------------------------
-	def on_new_lap(self, race_status):
-		# -------------------------------------
-		log('New lap %s %s %s' % (race_status.car_id, race_status.completed_laps, race_status.best_lap))
-		if not self.best_lap_time or race_status.best_lap < self.best_lap_time:
-			self.best_lap_time = race_status.best_lap
-			self.best_lap_data = self.last_lap_data
-			self.last_lap_data = LapData(self._resolution_ms)
-			if not len(self.best_lap_data):
-				self.best_lap_data = self.last_lap_data
-
-	# -------------------------------------
-	def clear(self):
-		# -------------------------------------
-		self.last_lap_data.clear()

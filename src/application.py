@@ -37,7 +37,7 @@ class Ka0sLeaderboardApp(Control):
 		self.number_of_rows = DEFAULT_NUMBER_OF_ROWS
 		self._save_dir = os.path.join(os.path.expanduser('~'), '.AssettoCorsaKa0sLeaderboard')
 		self.settings = Settings(os.path.join(self._save_dir, 'settings.json'), DEFAULT_SETTINGS, auto_save=True)
-		self.ops_delta = OpponentsDelta(best_mode=False)
+		self.ops_delta = OpponentsDelta()
 
 	# -------------------------------------
 	def on_startup(self, ac_version):
