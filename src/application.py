@@ -62,7 +62,7 @@ class Ka0sLeaderboardApp(Control):
 		# Set header color
 		for row in self.grid.rows[:HEADER_ROWS]:
 			for column_id,column in enumerate(COLUMN_LABELS):
-				row[column_id].set_bg_color(COLOR_HEADER).set_bg_opacity(OPACITY_HEADER)
+				row[column_id].set_bg_color(COLOR_BACKGROUND_HEADER).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
 
 		# Update grid
 		self.update_grid_visibility()
@@ -88,49 +88,58 @@ class Ka0sLeaderboardApp(Control):
 			rs = self.ops_delta.race_statuses[opponent.id]
 
 			if opponent.id == 0:
-				row_color = COLOR_SELF
+				color_foreground = COLOR_FOREGROUND_SELF
+				color_background = COLOR_BACKGROUND_SELF
+				opacity_background = OPACITY_BACKGROUND_SELF
 			else:
-				row_color = COLOR_TEXT
+				if i % 2 == 0:
+					color_foreground = COLOR_FOREGROUND_ROW_1
+					color_background = COLOR_BACKGROUND_ROW_1
+					opacity_background = OPACITY_BACKGROUND_ROW_1
+				else:
+					color_foreground = COLOR_FOREGROUND_ROW_2
+					color_background = COLOR_BACKGROUND_ROW_2
+					opacity_background = OPACITY_BACKGROUND_ROW_2
 
 			# Set label texts
 			if 'COL_POSITION' in COLUMN_POSITIONS:
 				formatted_string = "%-2d" % (opponent.grid_pos + 1)
-				cols[COLUMN_POSITIONS['COL_POSITION']].set_text(formatted_string).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_POSITION']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_NAME' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_NAME']].set_text(rs.driver_name).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_NAME']].set_text(rs.driver_name).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_CAR' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_CAR']].set_text(rs.car_name).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_CAR']].set_text(rs.car_name).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_LAPS' in COLUMN_POSITIONS:
 				formatted_string = '%d/%d' % (rs.completed_laps, rs.number_of_laps)
-				cols[COLUMN_POSITIONS['COL_LAPS']].set_text(formatted_string).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_LAPS']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_COMPLETION_LAP' in COLUMN_POSITIONS:
 				formatted_string = '%.2f%%' % (rs.completion_lap)
-				cols[COLUMN_POSITIONS['COL_COMPLETION_LAP']].set_text(formatted_string).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_COMPLETION_LAP']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_COMPLETION_RACE' in COLUMN_POSITIONS:
 				formatted_string = '%.2f%%' % (rs.completion_race)
-				cols[COLUMN_POSITIONS['COL_COMPLETION_RACE']].set_text(formatted_string).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_COMPLETION_RACE']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_DIFF_LEAD' in COLUMN_POSITIONS:
 				sign_lead = '+' if opponent.delta_lead is not None and opponent.delta_lead >= 0 else '-'
 				delta_lead = "%s%.3f" % (sign_lead, abs(opponent.delta_lead)) if opponent.delta_lead is not None else "+0.000"
-				cols[COLUMN_POSITIONS['COL_DIFF_LEAD']].set_text(delta_lead).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_DIFF_LEAD']].set_text(delta_lead).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_DIFF_PREV' in COLUMN_POSITIONS:
 				sign_prev = '+' if opponent.delta_prev is not None and opponent.delta_prev >= 0 else '-'
 				delta_prev = "%s%.3f" % (sign_prev, abs(opponent.delta_prev)) if opponent.delta_prev is not None else "+0.000"
-				cols[COLUMN_POSITIONS['COL_DIFF_PREV']].set_text(delta_prev).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_DIFF_PREV']].set_text(delta_prev).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_DIFF_YOU' in COLUMN_POSITIONS:
 				sign_you = '+' if opponent.delta_you is not None and opponent.delta_you >= 0 else '-'
 				delta_you = "%s%.3f" % (sign_you, abs(opponent.delta_you)) if opponent.delta_you is not None else "+0.000"
-				cols[COLUMN_POSITIONS['COL_DIFF_YOU']].set_text(delta_you).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_DIFF_YOU']].set_text(delta_you).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			for i in range(SPLIT_COUNT):
 				if 'COL_SPLIT_%d' % (i + 1) in COLUMN_POSITIONS:
 					formatted_string = '%.3f' % (rs.live_splits[i] / 1000)
-					cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (i + 1)]].set_text(formatted_string).set_color(row_color)
+					cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (i + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_CURR_LAP' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_CURR_LAP']].set_text(time_to_string(rs.current_lap)).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_CURR_LAP']].set_text(time_to_string(rs.current_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_LAST_LAP' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_LAST_LAP']].set_text(time_to_string(rs.last_lap)).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_LAST_LAP']].set_text(time_to_string(rs.last_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_BEST_LAP' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_BEST_LAP']].set_text(time_to_string(rs.best_lap)).set_color(row_color)
+				cols[COLUMN_POSITIONS['COL_BEST_LAP']].set_text(time_to_string(rs.best_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 
 	# -------------------------------------
 	def update_grid_visibility(self):

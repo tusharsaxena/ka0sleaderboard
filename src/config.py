@@ -62,17 +62,25 @@ TOP_OFFSET = 0
 PIN_WIDTH = 35
 
 # -------------- Colors ---------------
-# Text color for player
-COLOR_SELF = RGB(245, 245, 103)
+# Color settings for header
+COLOR_FOREGROUND_HEADER = RGB(255, 255, 255)
+COLOR_BACKGROUND_HEADER = RGB(255, 0, 0)
+OPACITY_BACKGROUND_HEADER = 0.2
 
-# Text color for opponents
-COLOR_TEXT = RGB(255, 255, 255)
+# Color settings for odd rows (1,3,5,7...)
+COLOR_FOREGROUND_ROW_1 = RGB(255, 255, 255)
+COLOR_BACKGROUND_ROW_1 = RGB(0, 0, 0)
+OPACITY_BACKGROUND_ROW_1 = 0.2
 
-# Background color for header
-COLOR_HEADER = RGB(255, 0, 0)
+# Color settings for odd rows (2,4,6,8...)
+COLOR_FOREGROUND_ROW_2 = RGB(255, 255, 255)
+COLOR_BACKGROUND_ROW_2 = RGB(64, 64, 64)
+OPACITY_BACKGROUND_ROW_2 = 0.2
 
-# Opacity for header
-OPACITY_HEADER = 0.2
+# Color settings for self
+COLOR_FOREGROUND_SELF = RGB(255, 255, 255)
+COLOR_BACKGROUND_SELF = RGB(255, 255, 0)
+OPACITY_BACKGROUND_SELF = 0.1
 
 # ---------- Column Settings ----------
 # Defines the available columns
@@ -155,7 +163,8 @@ COL_SETTINGS = {
 # Defines which columns are shown and the order in which they are shown in the app window
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR']
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_COMPLETION_RACE', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
-COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_COMPLETION_RACE', 'COL_DIFF_LEAD', 'COL_DIFF_PREV', 'COL_DIFF_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
+#COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_COMPLETION_RACE', 'COL_DIFF_LEAD', 'COL_DIFF_PREV', 'COL_DIFF_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
+COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP','COL_DIFF_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
 
 # -------------------------------------
 # Derived Settings
