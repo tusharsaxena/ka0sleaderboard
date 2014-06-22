@@ -9,12 +9,17 @@
 * Add distance based deltas and distance driven
   - D:\Games\SteamApps\common\assettocorsa\content\tracks\nurburgring\ui\ui_track.json
 * Add session delta & predicted lap time
-* Invalid laps -> indictaor
+* Invalid laps -> indicator
 * Pits -> indicator
 * Rename classes to something more meaningful
 * Build configuration GUI
 * Handle replays
 * Handle delta timing better
+* Fix RaceStatus.first_line_crossed for practice/hotlap modes
+  - This should automatically fix COL_COMPLETION_LAP display
+* Fix RaceStatus.number_of_laps for practice/hotlap modes
+  - Handle COL_COMPLETION_RACE display in this case (use N/A?)
+* Fix flickering of COL_COMPLETION_LAP when restarting a practice session
 
 ----------------------------
 ------------DONE------------

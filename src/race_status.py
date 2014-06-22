@@ -46,7 +46,6 @@ class RaceStatus:
 		self._lap_handled = False
 		self._last_lap_number = 0
 		self._total_time = 0
-		self._first_line_handled = False
 
 		self.completed_laps = 0
 		self.completion_lap = 0
