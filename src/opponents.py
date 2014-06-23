@@ -29,10 +29,9 @@ from .utils import log
 # -------------------------------------
 
 counter = itertools.count()
-OpponentInfo = namedtuple('OpponentInfo', 'id, grid_pos, delta_lead, delta_prev, delta_you, name')
+Deltas = namedtuple('Deltas', 'id, grid_pos, delta_lead, delta_prev, delta_you, name')
 
 # -------------------------------------
-#class OpponentsDelta(object):
 class Cars(object):
 	# -------------------------------------
 
@@ -146,6 +145,7 @@ class Cars(object):
 	def calc_deltas(self):
 		# -------------------------------------
 		entry = dict()
+		deltas = list()
 
 		# Calculate metadata for YOU
 		id_you = 0
@@ -156,8 +156,6 @@ class Cars(object):
 		id_lead = self.visible_grid[0][1]
 		grid_pos_lead = 0
 		self.calc_deltas_build_entry(entry, 'LEAD', id_lead, grid_pos_lead)
-
-		opponents_info = []
 
 		for grid_pos, op, rs in self.visible_grid:
 			# Calculate metadata for PREV
@@ -178,9 +176,9 @@ class Cars(object):
 			delta_you = self.calc_deltas_calculation(op, rs, grid_pos, entry['YOU'])
 
 			# Build opponents_info object
-			opponents_info.append(OpponentInfo(op, grid_pos, delta_lead, delta_prev, delta_you, rs.driver_name))
+			deltas.append(Deltas(op, grid_pos, delta_lead, delta_prev, delta_you, rs.driver_name))
 
-		return opponents_info
+		return deltas
 
 	# -------------------------------------
 	def calc_deltas_build_entry(self, entry, mode, id, grid_pos):
