@@ -95,7 +95,6 @@ class OpponentsDelta(object):
 			self.laps[op].add(rs.completed_laps, rs.position, time)
 
 		self.own_grid_pos, self.full_grid = self._build_grid()
-		#self.grid = self._limit_grid(self.own_grid_pos, self.full_grid, include_leader=include_leader, limit=limit)
 		self.visible_grid = self._build_visible_grid(self.own_grid_pos, self.full_grid, include_leader=include_leader, limit=limit)
 
 	# -------------------------------------
@@ -111,8 +110,7 @@ class OpponentsDelta(object):
 		return own_grid_pos, grid_positions
 
 	# -------------------------------------
-	#def _limit_grid(self, own_grid_pos, grid_positions, limit=6, include_leader=True):
-	def _build_visible_grid(self, own_grid_pos, grid_positions, limit=6, include_leader=True):
+	def _build_visible_grid(self, own_grid_pos, grid_positions, include_leader=True, limit=4):
 		# -------------------------------------
 		# TODO: brain dump, fix this mess
 		if len(grid_positions) <= limit:
@@ -144,20 +142,6 @@ class OpponentsDelta(object):
 		return result
 
 	# -------------------------------------
-	#def calc_deltas(self, dt, include_leader=True, limit=4):
-	#def calc_deltas(self, include_leader=True, limit=4):
-	#def calc_deltas(self):
-		# -------------------------------------
-		#self.own_grid_pos, self.full_grid = self._build_grid()
-		#self.grid = self._limit_grid(self.own_grid_pos, self.full_grid, include_leader=include_leader, limit=limit)
-		#return self.calc_deltas_for_grid(dt, self.own_grid_pos, self.grid)
-		#return self.calc_deltas_for_grid(dt)
-		#return self.calc_deltas_for_grid()
-
-	# -------------------------------------
-	#def calc_deltas_for_grid(self, dt, own_grid_pos, grid):
-	#def calc_deltas_for_grid(self, dt):
-	#def calc_deltas_for_grid(self):
 	def calc_deltas(self):
 		# -------------------------------------
 		entry = dict()
@@ -165,12 +149,12 @@ class OpponentsDelta(object):
 		# Calculate metadata for YOU
 		id_you = 0
 		grid_pos_you = self.own_grid_pos
-		self.calc_deltas_for_grid_build_entry(entry, 'YOU', id_you, grid_pos_you)
+		self.calc_deltas_build_entry(entry, 'YOU', id_you, grid_pos_you)
 
 		# Calculate metadata for LEAD
 		id_lead = self.visible_grid[0][1]
 		grid_pos_lead = 0
-		self.calc_deltas_for_grid_build_entry(entry, 'LEAD', id_lead, grid_pos_lead)
+		self.calc_deltas_build_entry(entry, 'LEAD', id_lead, grid_pos_lead)
 
 		opponents_info = []
 
@@ -185,12 +169,12 @@ class OpponentsDelta(object):
 			else:
 				id_prev = id_lead
 				grid_pos_prev = grid_pos_lead
-			self.calc_deltas_for_grid_build_entry(entry, 'PREV', id_prev, grid_pos_prev)
+			self.calc_deltas_build_entry(entry, 'PREV', id_prev, grid_pos_prev)
 
 			# Calculate deltas
-			delta_lead = self.calc_deltas_for_grid_calculation(op, rs, grid_pos, entry['LEAD'])
-			delta_prev = self.calc_deltas_for_grid_calculation(op, rs, grid_pos, entry['PREV'])
-			delta_you = self.calc_deltas_for_grid_calculation(op, rs, grid_pos, entry['YOU'])
+			delta_lead = self.calc_deltas_calculation(op, rs, grid_pos, entry['LEAD'])
+			delta_prev = self.calc_deltas_calculation(op, rs, grid_pos, entry['PREV'])
+			delta_you = self.calc_deltas_calculation(op, rs, grid_pos, entry['YOU'])
 
 			# Build opponents_info object
 			opponents_info.append(OpponentInfo(op, grid_pos, delta_lead, delta_prev, delta_you, rs.driver_name))
@@ -198,7 +182,7 @@ class OpponentsDelta(object):
 		return opponents_info
 
 	# -------------------------------------
-	def calc_deltas_for_grid_build_entry(self, entry, mode, id, grid_pos):
+	def calc_deltas_build_entry(self, entry, mode, id, grid_pos):
 		# -------------------------------------
 		entry[mode] = dict()
 		entry[mode]['grid_pos'] = grid_pos
@@ -208,7 +192,7 @@ class OpponentsDelta(object):
 		entry[mode]['time'] = self.race_statuses[id].total_time
 
 	# -------------------------------------
-	def calc_deltas_for_grid_calculation(self, op, rs, grid_pos, entry):
+	def calc_deltas_calculation(self, op, rs, grid_pos, entry):
 		# -------------------------------------
 		# Get time at position
 		if grid_pos > entry['grid_pos']:
