@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 # -----------------------------------------------------------------------------
-# Title       : opponents.py
+# Title       : cars.py
 # Author      : aDd1kTeD2Ka0s (add1kted2ka0s@gmail.com)
 # Date        : 20-Jun-2014
-# Description : Ka0s Leaderboard - Opponents Data
+# Description : Ka0s Leaderboard - Cars Data
 #             : Original code by Rombik
 # -----------------------------------------------------------------------------
 
@@ -19,8 +19,8 @@ import itertools
 from collections import namedtuple
 from functools import partial
 
-from .lap_data import Laps
-from .race_status import CarState
+from .laps import Laps
+from .car_state import CarState
 from .sim_info import info
 from .utils import log
 
@@ -175,7 +175,7 @@ class Cars(object):
 			delta_prev = self.calc_deltas_calculation(car_id, car_state, grid_pos, entry['PREV'])
 			delta_you = self.calc_deltas_calculation(car_id, car_state, grid_pos, entry['YOU'])
 
-			# Build opponents_info object
+			# Build deltas object
 			deltas.append(Deltas(car_id, grid_pos, delta_lead, delta_prev, delta_you, car_state.driver_name))
 
 		return deltas

@@ -18,7 +18,7 @@ import os
 
 from .config import *
 from .gui.widgets import Control, Grid, time_to_string
-from .opponents import Cars
+from .cars import Cars
 from .settings import Settings
 from .sim_info import info
 from .utils import log
@@ -139,6 +139,18 @@ class Ka0sLeaderboardApp(Control):
 				cols[COLUMN_POSITIONS['COL_LAST_LAP']].set_text(time_to_string(car_state.last_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_BEST_LAP' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_BEST_LAP']].set_text(time_to_string(car_state.best_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+			if 'COL_SPEED_CURRENT' in COLUMN_POSITIONS:
+				if SPEED_UNIT == SPEED_UNIT_KMH:
+					formatted_string = '%d %s' % (car_state.speed_kmh_current, SPEED_UNIT['speed_suffix'])
+				elif SPEED_UNIT == SPEED_UNIT_MPH:
+					formatted_string = '%d %s' % (car_state.speed_mph_current, SPEED_UNIT['speed_suffix'])
+				cols[COLUMN_POSITIONS['COL_SPEED_CURRENT']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+			if 'COL_SPEED_MAX' in COLUMN_POSITIONS:
+				if SPEED_UNIT == SPEED_UNIT_KMH:
+					formatted_string = '%.2f %s' % (car_state.speed_kmh_max, SPEED_UNIT['speed_suffix'])
+				elif SPEED_UNIT == SPEED_UNIT_MPH:
+					formatted_string = '%.2f %s' % (car_state.speed_mph_max, SPEED_UNIT['speed_suffix'])
+				cols[COLUMN_POSITIONS['COL_SPEED_MAX']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 
 	# -------------------------------------
 	def update_grid_visibility(self):

@@ -16,6 +16,13 @@ import ac
 from .gui.colors import RGB
 
 # -------------------------------------
+# Global Variables
+# -------------------------------------
+
+SPEED_UNIT_MPH = {'speed_suffix': 'mph', 'distance_suffix_large': 'mi', 'distance_suffix_small': 'yd', 'distance_conversion_factor': 1760}
+SPEED_UNIT_KMH = {'speed_suffix': 'kmh', 'distance_suffix_large': 'km', 'distance_suffix_small': 'm', 'distance_conversion_factor': 1000}
+
+# -------------------------------------
 # User Settings
 # -------------------------------------
 
@@ -37,6 +44,9 @@ PREVIOUS_LAP_SPLITS_DECAY = False
 
 # Time period (millseconds) to keep previous laps splits when PREVIOUS_LAP_SPLITS_DECAY = True
 PREVIOUS_LAP_SPLITS_DECAY_TIME = 10000
+
+# Speed unit of measurement [SPEED_UNIT_MPH|SPEED_UNIT_KMH]
+SPEED_UNIT = SPEED_UNIT_KMH
 
 # ---------- Window Settings ----------
 WINDOW_OPACITY = 0.8
@@ -145,14 +155,24 @@ COL_SETTINGS = {
 		'label': 'Best',
 		'width': 8,
 		'align': 'right'
+	},
+	'COL_SPEED_CURRENT': {
+		'label': 'Speed',
+		'width': 10,
+		'align': 'right'
+	},
+	'COL_SPEED_MAX': {
+		'label': 'Top Speed',
+		'width': 12,
+		'align': 'right'
 	}
 }
 
 # Defines which columns are shown and the order in which they are shown in the app window
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR']
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_COMPLETION_RACE', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
-#COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_COMPLETION_RACE', 'COL_DIFF_LEAD', 'COL_DIFF_PREV', 'COL_DIFF_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
-COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DIFF_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
+COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_COMPLETION_RACE', 'COL_DIFF_LEAD', 'COL_DIFF_PREV', 'COL_DIFF_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
+#COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DIFF_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
 
 # -------------------------------------
 # Derived Settings

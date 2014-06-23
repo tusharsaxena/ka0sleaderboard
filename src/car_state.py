@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 # -----------------------------------------------------------------------------
-# Title       : race_status.py
+# Title       : car_state.py
 # Author      : aDd1kTeD2Ka0s (add1kted2ka0s@gmail.com)
 # Date        : 20-Jun-2014
 # Description : Ka0s Leaderboard - Race Status
@@ -60,6 +60,12 @@ class CarState:
 		self.last_lap = 0
 		self.best_lap = 0
 		self.current_lap = 0
+		self.speed_ms_current = 0
+		self.speed_mph_current = 0
+		self.speed_kmh_current = 0
+		self.speed_ms_max = 0
+		self.speed_mph_max = 0
+		self.speed_kmh_max = 0
 
 	# -------------------------------------
 	def on_update(self, dt, inf=float('inf')):
@@ -105,6 +111,14 @@ class CarState:
 						self.live_splits[i] = self.last_splits[i]
 			else:
 				self.live_splits[i] = current_split
+
+		self.speed_mph_current = ac.getCarState(self.car_id, acsys.CS.SpeedMPH)
+		if self.speed_mph_current > self.speed_mph_max:
+			self.speed_mph_max = self.speed_mph_current
+
+		self.speed_kmh_current = ac.getCarState(self.car_id, acsys.CS.SpeedKMH)
+		if self.speed_kmh_current > self.speed_kmh_max:
+			self.speed_kmh_max = self.speed_kmh_current
 
 		is_new_lap = self.completed_laps > self._last_lap_number or (self.current_lap and self.current_lap < 300)
 		if is_new_lap and not self._lap_handled:
