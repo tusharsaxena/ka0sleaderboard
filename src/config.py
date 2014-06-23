@@ -62,13 +62,13 @@ OPACITY_BACKGROUND_ROW_1 = 0.2
 
 # Color settings for odd rows (2,4,6,8...)
 COLOR_FOREGROUND_ROW_2 = RGB(255, 255, 255)
-COLOR_BACKGROUND_ROW_2 = RGB(64, 64, 64)
+COLOR_BACKGROUND_ROW_2 = RGB(80, 80, 80)
 OPACITY_BACKGROUND_ROW_2 = 0.2
 
 # Color settings for self
 COLOR_FOREGROUND_SELF = RGB(255, 255, 255)
-COLOR_BACKGROUND_SELF = RGB(255, 255, 0)
-OPACITY_BACKGROUND_SELF = 0.1
+COLOR_BACKGROUND_SELF = RGB(192, 192, 0)
+OPACITY_BACKGROUND_SELF = 0.2
 
 # ---------- Column Settings ----------
 # Defines the available columns
@@ -83,7 +83,7 @@ OPACITY_BACKGROUND_SELF = 0.1
 COL_SETTINGS = {
 	'COL_POSITION': {
 		'label': '#',
-		'width': 2,
+		'width': 3,
 		'align': 'left'
 	},
 	'COL_NAME': {

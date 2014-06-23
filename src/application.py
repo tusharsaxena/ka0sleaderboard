@@ -74,9 +74,11 @@ class Ka0sLeaderboardApp(Control):
 		# -------------------------------------
 
 		self.refresh_opacity()
-		self.ops_delta.on_update(dt)
+		self.ops_delta.on_update(dt, include_leader=True, limit=self.number_of_rows)
 
-		opponents = self.ops_delta.calc_deltas(dt, include_leader=True, limit=self.number_of_rows)
+		#opponents = self.ops_delta.calc_deltas(dt, include_leader=True, limit=self.number_of_rows)
+		#opponents = self.ops_delta.calc_deltas(include_leader=True, limit=self.number_of_rows)
+		opponents = self.ops_delta.calc_deltas()
 
 		for i, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
 
