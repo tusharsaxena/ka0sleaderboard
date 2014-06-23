@@ -142,6 +142,6 @@ class Laps(object):
 		return sum(len(ld) for ld in self.laps.values())
 
 	# -------------------------------------
-	def on_new_lap(self, race_status):
+	def on_new_lap(self, car_state):
 		# -------------------------------------
 		pass

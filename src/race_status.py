@@ -22,7 +22,7 @@ from .sim_info import info
 from .utils import Signal, log
 
 # -------------------------------------
-class RaceStatus:
+class CarState:
 	# -------------------------------------
 
 	# -------------------------------------

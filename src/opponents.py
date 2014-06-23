@@ -20,7 +20,7 @@ from collections import namedtuple
 from functools import partial
 
 from .lap_data import Laps
-from .race_status import RaceStatus
+from .race_status import CarState
 from .sim_info import info
 from .utils import log
 
@@ -39,7 +39,7 @@ class Cars(object):
 	def __init__(self):
 		# -------------------------------------
 		self.laps = None
-		self.race_statuses = None
+		self.car_states = None
 
 		self.own_grid_pos = None
 		self.full_grid = None
@@ -50,10 +50,10 @@ class Cars(object):
 		# -------------------------------------
 		num_cars = info.static.numCars
 		self.laps = [Laps() for _ in range(num_cars)]
-		self.race_statuses = [RaceStatus(i) for i in range(num_cars)]
+		self.car_states = [CarState(i) for i in range(num_cars)]
 		self._restart_handled = False
-		for lap, rs, in zip(self.laps, self.race_statuses):
-			rs.on_new_lap.connect(partial(lap.on_new_lap, rs))
+		for lap, car_state, in zip(self.laps, self.car_states):
+			car_state.on_new_lap.connect(partial(lap.on_new_lap, car_state))
 
 	# -------------------------------------
 	def get_players(self):
@@ -69,17 +69,17 @@ class Cars(object):
 	def reset(self):
 		# -------------------------------------
 		self._restart_handled = False
-		for rs in self.race_statuses:
-			rs.reset()
+		for car_state in self.car_states:
+			car_state.reset()
 		for lap in self.laps:
 			lap.clear()
 
 	# -------------------------------------
 	def on_update(self, dt, include_leader=True, limit=4):
 		# -------------------------------------
-		# TODO or len(self.race_statuses) != info.static.numCars:
+		# TODO or len(self.car_states) != info.static.numCars:
 		# TODO retired car has last lap time 0?
-		if not self.race_statuses:
+		if not self.car_states:
 			self._init_data()
 
 		if info.graphics.sessionTimeLeft == float('inf'):
@@ -89,10 +89,10 @@ class Cars(object):
 		else:
 			self._restart_handled = False
 
-		for op, rs in enumerate(self.race_statuses):
-			rs.on_update(dt)
-			time = rs.total_time
-			self.laps[op].add(rs.completed_laps, rs.position, time)
+		for car_id, car_state in enumerate(self.car_states):
+			car_state.on_update(dt)
+			time = car_state.total_time
+			self.laps[car_id].add(car_state.completed_laps, car_state.position, time)
 
 		self.own_grid_pos, self.full_grid = self._build_grid()
 		self.visible_grid = self._build_visible_grid(self.own_grid_pos, self.full_grid, include_leader=include_leader, limit=limit)
@@ -100,10 +100,10 @@ class Cars(object):
 	# -------------------------------------
 	def _build_grid(self):
 		# -------------------------------------
-		ordered_race_statuses = sorted(enumerate(self.race_statuses), key=_grid_sort_key)
+		ordered_car_states = sorted(enumerate(self.car_states), key=_grid_sort_key)
 		own_grid_pos = 0
 		grid_positions = []
-		for grid_pos, (car, status) in enumerate(ordered_race_statuses):
+		for grid_pos, (car, status) in enumerate(ordered_car_states):
 			if car == 0:
 				own_grid_pos = grid_pos
 			grid_positions.append((grid_pos, car, status))
@@ -157,7 +157,7 @@ class Cars(object):
 		grid_pos_lead = 0
 		self.calc_deltas_build_entry(entry, 'LEAD', id_lead, grid_pos_lead)
 
-		for grid_pos, op, rs in self.visible_grid:
+		for grid_pos, car_id, car_state in self.visible_grid:
 			# Calculate metadata for PREV
 			if grid_pos > 0:
 				if (grid_pos - 1) not in self.visible_grid:
@@ -171,12 +171,12 @@ class Cars(object):
 			self.calc_deltas_build_entry(entry, 'PREV', id_prev, grid_pos_prev)
 
 			# Calculate deltas
-			delta_lead = self.calc_deltas_calculation(op, rs, grid_pos, entry['LEAD'])
-			delta_prev = self.calc_deltas_calculation(op, rs, grid_pos, entry['PREV'])
-			delta_you = self.calc_deltas_calculation(op, rs, grid_pos, entry['YOU'])
+			delta_lead = self.calc_deltas_calculation(car_id, car_state, grid_pos, entry['LEAD'])
+			delta_prev = self.calc_deltas_calculation(car_id, car_state, grid_pos, entry['PREV'])
+			delta_you = self.calc_deltas_calculation(car_id, car_state, grid_pos, entry['YOU'])
 
 			# Build opponents_info object
-			deltas.append(Deltas(op, grid_pos, delta_lead, delta_prev, delta_you, rs.driver_name))
+			deltas.append(Deltas(car_id, grid_pos, delta_lead, delta_prev, delta_you, car_state.driver_name))
 
 		return deltas
 
@@ -186,19 +186,19 @@ class Cars(object):
 		entry[mode] = dict()
 		entry[mode]['grid_pos'] = grid_pos
 		entry[mode]['laps'] = self.laps[id]
-		entry[mode]['completed_laps'] = self.race_statuses[id].completed_laps
-		entry[mode]['position'] = self.race_statuses[id].position
-		entry[mode]['time'] = self.race_statuses[id].total_time
+		entry[mode]['completed_laps'] = self.car_states[id].completed_laps
+		entry[mode]['position'] = self.car_states[id].position
+		entry[mode]['time'] = self.car_states[id].total_time
 
 	# -------------------------------------
-	def calc_deltas_calculation(self, op, rs, grid_pos, entry):
+	def calc_deltas_calculation(self, car_id, car_state, grid_pos, entry):
 		# -------------------------------------
 		# Get time at position
 		if grid_pos > entry['grid_pos']:
-			time_at_position = entry['laps'].time_at_position(rs.completed_laps, rs.position)
+			time_at_position = entry['laps'].time_at_position(car_state.completed_laps, car_state.position)
 			sign_lead = 1
 		else:
-			time_at_position = self.laps[op].time_at_position(entry['completed_laps'], entry['position'])
+			time_at_position = self.laps[car_id].time_at_position(entry['completed_laps'], entry['position'])
 			sign_lead = -1
 
 		# Calculate delta

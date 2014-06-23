@@ -84,7 +84,7 @@ class Ka0sLeaderboardApp(Control):
 				continue
 
 			car = cars[i]
-			rs = self.cars.race_statuses[car.id]
+			car_state = self.cars.car_states[car.id]
 
 			if car.id == 0:
 				color_foreground = COLOR_FOREGROUND_SELF
@@ -105,17 +105,17 @@ class Ka0sLeaderboardApp(Control):
 				formatted_string = '%-2d' % (car.grid_pos + 1)
 				cols[COLUMN_POSITIONS['COL_POSITION']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_NAME' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_NAME']].set_text(rs.driver_name).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[COLUMN_POSITIONS['COL_NAME']].set_text(car_state.driver_name).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_CAR' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_CAR']].set_text(rs.car_name).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[COLUMN_POSITIONS['COL_CAR']].set_text(car_state.car_name).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_LAPS' in COLUMN_POSITIONS:
-				formatted_string = '%d/%d' % (rs.completed_laps, rs.number_of_laps)
+				formatted_string = '%d/%d' % (car_state.completed_laps, car_state.number_of_laps)
 				cols[COLUMN_POSITIONS['COL_LAPS']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_COMPLETION_LAP' in COLUMN_POSITIONS:
-				formatted_string = '%.2f%%' % (rs.completion_lap)
+				formatted_string = '%.2f%%' % (car_state.completion_lap)
 				cols[COLUMN_POSITIONS['COL_COMPLETION_LAP']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_COMPLETION_RACE' in COLUMN_POSITIONS:
-				formatted_string = '%.2f%%' % (rs.completion_race)
+				formatted_string = '%.2f%%' % (car_state.completion_race)
 				cols[COLUMN_POSITIONS['COL_COMPLETION_RACE']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_DIFF_LEAD' in COLUMN_POSITIONS:
 				sign_lead = '+' if car.delta_lead is not None and car.delta_lead >= 0 else '-'
@@ -131,14 +131,14 @@ class Ka0sLeaderboardApp(Control):
 				cols[COLUMN_POSITIONS['COL_DIFF_YOU']].set_text(delta_you).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			for i in range(SPLIT_COUNT):
 				if 'COL_SPLIT_%d' % (i + 1) in COLUMN_POSITIONS:
-					formatted_string = '%.3f' % (rs.live_splits[i] / 1000)
+					formatted_string = '%.3f' % (car_state.live_splits[i] / 1000)
 					cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (i + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_CURR_LAP' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_CURR_LAP']].set_text(time_to_string(rs.current_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[COLUMN_POSITIONS['COL_CURR_LAP']].set_text(time_to_string(car_state.current_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_LAST_LAP' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_LAST_LAP']].set_text(time_to_string(rs.last_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[COLUMN_POSITIONS['COL_LAST_LAP']].set_text(time_to_string(car_state.last_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_BEST_LAP' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_BEST_LAP']].set_text(time_to_string(rs.best_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[COLUMN_POSITIONS['COL_BEST_LAP']].set_text(time_to_string(car_state.best_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 
 	# -------------------------------------
 	def update_grid_visibility(self):
