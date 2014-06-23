@@ -32,7 +32,8 @@ counter = itertools.count()
 OpponentInfo = namedtuple('OpponentInfo', 'id, grid_pos, delta_lead, delta_prev, delta_you, name')
 
 # -------------------------------------
-class OpponentsDelta(object):
+#class OpponentsDelta(object):
+class Cars(object):
 	# -------------------------------------
 
 	# -------------------------------------

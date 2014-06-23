@@ -18,7 +18,8 @@ import os
 
 from .config import *
 from .gui.widgets import Control, Grid, time_to_string
-from .opponents import OpponentsDelta
+#from .opponents import OpponentsDelta
+from .opponents import Cars
 from .settings import Settings
 from .sim_info import info
 from .utils import log
@@ -37,7 +38,8 @@ class Ka0sLeaderboardApp(Control):
 		self.number_of_rows = DEFAULT_NUMBER_OF_ROWS
 		self._save_dir = os.path.join(os.path.expanduser('~'), '.AssettoCorsaKa0sLeaderboard')
 		self.settings = Settings(os.path.join(self._save_dir, 'settings.json'), DEFAULT_SETTINGS, auto_save=True)
-		self.ops_delta = OpponentsDelta()
+		#self.ops_delta = OpponentsDelta()
+		self.cars = Cars()
 
 	# -------------------------------------
 	def on_startup(self, ac_version):
@@ -74,19 +76,27 @@ class Ka0sLeaderboardApp(Control):
 		# -------------------------------------
 
 		self.refresh_opacity()
-		self.ops_delta.on_update(dt, include_leader=True, limit=self.number_of_rows)
-		opponents = self.ops_delta.calc_deltas()
+		#self.ops_delta.on_update(dt, include_leader=True, limit=self.number_of_rows)
+		self.cars.on_update(dt, include_leader=True, limit=self.number_of_rows)
+		#opponents = self.ops_delta.calc_deltas()
+		#opponents = self.cars.calc_deltas()
+		cars = self.cars.calc_deltas()
 
 		for i, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
 
-			if i >= len(opponents):
+			#if i >= len(opponents):
+			if i >= len(cars):
 				self.grid.clear_row(i + HEADER_ROWS)
 				continue
 
-			opponent = opponents[i]
-			rs = self.ops_delta.race_statuses[opponent.id]
+			#opponent = opponents[i]
+			car = cars[i]
+			#rs = self.ops_delta.race_statuses[opponent.id]
+			#rs = self.cars.race_statuses[opponent.id]
+			rs = self.cars.race_statuses[car.id]
 
-			if opponent.id == 0:
+			#if opponent.id == 0:
+			if car.id == 0:
 				color_foreground = COLOR_FOREGROUND_SELF
 				color_background = COLOR_BACKGROUND_SELF
 				opacity_background = OPACITY_BACKGROUND_SELF
@@ -102,7 +112,8 @@ class Ka0sLeaderboardApp(Control):
 
 			# Set label texts
 			if 'COL_POSITION' in COLUMN_POSITIONS:
-				formatted_string = '%-2d' % (opponent.grid_pos + 1)
+				#formatted_string = '%-2d' % (opponent.grid_pos + 1)
+				formatted_string = '%-2d' % (car.grid_pos + 1)
 				cols[COLUMN_POSITIONS['COL_POSITION']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_NAME' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_NAME']].set_text(rs.driver_name).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
@@ -118,16 +129,22 @@ class Ka0sLeaderboardApp(Control):
 				formatted_string = '%.2f%%' % (rs.completion_race)
 				cols[COLUMN_POSITIONS['COL_COMPLETION_RACE']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_DIFF_LEAD' in COLUMN_POSITIONS:
-				sign_lead = '+' if opponent.delta_lead is not None and opponent.delta_lead >= 0 else '-'
-				delta_lead = '%s%.3fs' % (sign_lead, abs(opponent.delta_lead)) if opponent.delta_lead is not None else '+0.000'
+				#sign_lead = '+' if opponent.delta_lead is not None and opponent.delta_lead >= 0 else '-'
+				#delta_lead = '%s%.3fs' % (sign_lead, abs(opponent.delta_lead)) if opponent.delta_lead is not None else '+0.000'
+				sign_lead = '+' if car.delta_lead is not None and car.delta_lead >= 0 else '-'
+				delta_lead = '%s%.3fs' % (sign_lead, abs(car.delta_lead)) if car.delta_lead is not None else '+0.000'
 				cols[COLUMN_POSITIONS['COL_DIFF_LEAD']].set_text(delta_lead).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_DIFF_PREV' in COLUMN_POSITIONS:
-				sign_prev = '+' if opponent.delta_prev is not None and opponent.delta_prev >= 0 else '-'
-				delta_prev = '%s%.3fs' % (sign_prev, abs(opponent.delta_prev)) if opponent.delta_prev is not None else '+0.000'
+				#sign_prev = '+' if opponent.delta_prev is not None and opponent.delta_prev >= 0 else '-'
+				#delta_prev = '%s%.3fs' % (sign_prev, abs(opponent.delta_prev)) if opponent.delta_prev is not None else '+0.000'
+				sign_prev = '+' if car.delta_prev is not None and caar.delta_prev >= 0 else '-'
+				delta_prev = '%s%.3fs' % (sign_prev, abs(car.delta_prev)) if car.delta_prev is not None else '+0.000'
 				cols[COLUMN_POSITIONS['COL_DIFF_PREV']].set_text(delta_prev).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_DIFF_YOU' in COLUMN_POSITIONS:
-				sign_you = '+' if opponent.delta_you is not None and opponent.delta_you >= 0 else '-'
-				delta_you = '%s%.3fs' % (sign_you, abs(opponent.delta_you)) if opponent.delta_you is not None else '+0.000'
+				#sign_you = '+' if opponent.delta_you is not None and opponent.delta_you >= 0 else '-'
+				#delta_you = '%s%.3fs' % (sign_you, abs(opponent.delta_you)) if opponent.delta_you is not None else '+0.000'
+				sign_you = '+' if car.delta_you is not None and car.delta_you >= 0 else '-'
+				delta_you = '%s%.3fs' % (sign_you, abs(car.delta_you)) if car.delta_you is not None else '+0.000'
 				cols[COLUMN_POSITIONS['COL_DIFF_YOU']].set_text(delta_you).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			for i in range(SPLIT_COUNT):
 				if 'COL_SPLIT_%d' % (i + 1) in COLUMN_POSITIONS:
