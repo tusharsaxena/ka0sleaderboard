@@ -151,12 +151,6 @@ class Ka0sLeaderboardApp(Control):
 		self.set_size(self.size.x, self.grid.height + GRID_TOP_OFFSET)
 		self.set_size(self.grid.width + WINDOW_BORDER + WINDOW_PIN_WIDTH, self.size.y)
 
-	# AC doesn't allow do bind callbacks to methods or lambdas :(
-	# -------------------------------------
-	#def toggle_mode(*args):
-	# -------------------------------------
-	#app.toggle_mode()
-
 # -------------------------------------
 def time_left_as_string():
 	# -------------------------------------

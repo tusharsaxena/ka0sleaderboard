@@ -19,9 +19,10 @@ import itertools
 from collections import namedtuple
 from functools import partial
 
-from .lap_data import MultiLapData
+from .lap_data import Laps
 from .race_status import RaceStatus
 from .sim_info import info
+from .utils import log
 
 # -------------------------------------
 # Globals
@@ -37,19 +38,18 @@ class OpponentsDelta(object):
 	# -------------------------------------
 	def __init__(self):
 		# -------------------------------------
-		self.lap_datas = []
+		self.laps = []
 		self.race_statuses = []
 
 	# -------------------------------------
 	def _init_data(self):
 		# -------------------------------------
 		num_cars = info.static.numCars
-		lap_data_class = MultiLapData
-		self.lap_datas = [lap_data_class() for _ in range(num_cars)]
+		self.laps = [Laps for _ in range(num_cars)]
 		self.race_statuses = [RaceStatus(i) for i in range(num_cars)]
 		self._restart_handled = False
-		for ld, rs, in zip(self.lap_datas, self.race_statuses):
-			rs.on_new_lap.connect(partial(ld.on_new_lap, rs))
+		for lap, rs, in zip(self.laps, self.race_statuses):
+			rs.on_new_lap.connect(partial(lap.on_new_lap, rs))
 
 	# -------------------------------------
 	def get_players(self):
@@ -67,8 +67,8 @@ class OpponentsDelta(object):
 		self._restart_handled = False
 		for rs in self.race_statuses:
 			rs.reset()
-		for ld in self.lap_datas:
-			ld.clear()
+		for lap in self.laps:
+			lap.clear()
 
 	# -------------------------------------
 	def on_update(self, dt):
@@ -88,7 +88,7 @@ class OpponentsDelta(object):
 		for op, rs in enumerate(self.race_statuses):
 			rs.on_update(dt)
 			time = rs.total_time
-			self.lap_datas[op].add(rs.completed_laps, rs.position, time)
+			self.laps[op].add(rs.completed_laps, rs.position, time)
 
 	# -------------------------------------
 	def calc_deltas(self, dt, include_leader=True, limit=4):
@@ -183,7 +183,7 @@ class OpponentsDelta(object):
 		# -------------------------------------
 		entry[mode] = dict()
 		entry[mode]['grid_pos'] = grid_pos
-		entry[mode]['lap_datas'] = self.lap_datas[id]
+		entry[mode]['laps'] = self.laps[id]
 		entry[mode]['completed_laps'] = self.race_statuses[id].completed_laps
 		entry[mode]['position'] = self.race_statuses[id].position
 		entry[mode]['time'] = self.race_statuses[id].total_time
@@ -194,10 +194,10 @@ class OpponentsDelta(object):
 
 		# Get time at position
 		if grid_pos > entry['grid_pos']:
-			time_at_position = entry['lap_datas'].time_at_position(rs.completed_laps, rs.position)
+			time_at_position = entry['laps'].time_at_position(rs.completed_laps, rs.position)
 			sign_lead = 1
 		else:
-			time_at_position = self.lap_datas[op].time_at_position(entry['completed_laps'], entry['position'])
+			time_at_position = self.laps[op].time_at_position(entry['completed_laps'], entry['position'])
 			sign_lead = -1
 
 		# Calculate delta

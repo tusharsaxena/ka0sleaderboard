@@ -17,6 +17,8 @@ import array
 import bisect
 import struct
 
+from .utils import log
+
 # -------------------------------------
 def interpolate(x, y0, y1, x0, x1):
 	# -------------------------------------
@@ -25,7 +27,7 @@ def interpolate(x, y0, y1, x0, x1):
 	return y0 + (y1 - y0) * float(x - x0) / (x1 - x0)
 
 # -------------------------------------
-class LapData(object):
+class Lap(object):
 	# -------------------------------------
 
 	# : File format version
@@ -102,42 +104,42 @@ class LapData(object):
 		return len(self.positions)
 
 # -------------------------------------
-class MultiLapData(object):
+class Laps(object):
 	# -------------------------------------
 
 	# -------------------------------------
 	def __init__(self, max_laps=3, resolution_ms=10):
 		# -------------------------------------
-		self.lap_datas = {}
+		self.laps = {}
 		self.max_laps = max_laps
 		self.resolution_ms = resolution_ms
 
 	# -------------------------------------
 	def add(self, lap, position, time):
 		# -------------------------------------
-		if lap not in self.lap_datas:
-			self.lap_datas[lap] = LapData(resolution_ms=10)
-			if len(self.lap_datas) > self.max_laps:
-				min_lap_number = min(self.lap_datas)
-				self.lap_datas.pop(min_lap_number)
-		self.lap_datas[lap].add(position, time)
+		if lap not in self.laps:
+			self.laps[lap] = Lap(resolution_ms=10)
+			if len(self.laps) > self.max_laps:
+				min_lap_number = min(self.laps)
+				self.laps.pop(min_lap_number)
+		self.laps[lap].add(position, time)
 
 	# -------------------------------------
 	def clear(self):
 		# -------------------------------------
-		self.lap_datas.clear()
+		self.laps.clear()
 
 	# -------------------------------------
 	def time_at_position(self, lap, position, default=None):
 		# -------------------------------------
-		if lap not in self.lap_datas:
+		if lap not in self.laps:
 			return default
-		return self.lap_datas[lap].time_at_position(position)
+		return self.laps[lap].time_at_position(position)
 
 	# -------------------------------------
 	def __len__(self):
 		# -------------------------------------
-		return sum(len(ld) for ld in self.lap_datas.values())
+		return sum(len(ld) for ld in self.laps.values())
 
 	# -------------------------------------
 	def on_new_lap(self, race_status):
