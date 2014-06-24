@@ -5,7 +5,6 @@
 * Add user setting to manage update frequency (dt variable)
   - Perhaps have separate record and view update frequencies
 * Add format string in config
-* Colors - best split times
 * Fix car name
   - D:\Games\SteamApps\common\assettocorsa\content\cars\abarth500\ui\ui_car.json
 * Add distance based deltas and distance driven
@@ -38,3 +37,4 @@
 * Remove best_mode from opponents.py
 * Clean up code in opponents.py -> calc_deltas_for_grid (i.e. methodify it, instead of repeating the same code 3x)
 * Rename classes to something more meaningful
+* Colors - best split times
