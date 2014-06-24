@@ -76,6 +76,7 @@ class Ka0sLeaderboardApp(Control):
 		self.refresh_opacity()
 		self.cars.on_update(dt, include_leader=True, limit=self.number_of_rows)
 		visible_cars_deltas = self.cars.calc_deltas()
+		best_worst = self.cars.calc_best_worst()
 
 		for grid_row_id, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
 
@@ -92,7 +93,7 @@ class Ka0sLeaderboardApp(Control):
 				color_background = COLOR_BACKGROUND_SELF
 				opacity_background = OPACITY_BACKGROUND_SELF
 			else:
-				if i % 2 == 0:
+				if grid_row_id % 2 == 0:
 					color_foreground = COLOR_FOREGROUND_ROW_1
 					color_background = COLOR_BACKGROUND_ROW_1
 					opacity_background = OPACITY_BACKGROUND_ROW_1
@@ -134,6 +135,10 @@ class Ka0sLeaderboardApp(Control):
 				if 'COL_SPLIT_%d' % (split_index + 1) in COLUMN_POSITIONS:
 					formatted_string = '%.3f' % (car_state.live_splits[split_index] / 1000)
 					cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+					if best_worst['splits']['best'][split_index]['car_id'] == car_id:
+						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]], COLOR_BEST)
+					elif best_worst['splits']['worst'][split_index]['car_id'] == car_id:
+						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]], COLOR_WORST)
 			if 'COL_CURR_LAP' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_CURR_LAP']].set_text(time_to_string(car_state.current_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_LAST_LAP' in COLUMN_POSITIONS:
@@ -152,6 +157,16 @@ class Ka0sLeaderboardApp(Control):
 				elif SPEED_UNIT == SPEED_UNIT_MPH:
 					formatted_string = '%.2f %s' % (car_state.speed_mph_max, SPEED_UNIT['speed_suffix'])
 				cols[COLUMN_POSITIONS['COL_SPEED_MAX']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+
+	# -------------------------------------
+	def update_column_best_worst(self, column, color_dict):
+		# -------------------------------------
+		if COLOR_FOREGROUND_BEST:
+			column.set_color(color_dict['foreground'])
+		if COLOR_BACKGROUND_BEST:
+			column.set_bg_color(color_dict['background'])
+		if OPACITY_BACKGROUND_BEST:
+			column.set_bg_opacity(color_dict['opacity'])
 
 	# -------------------------------------
 	def update_grid_visibility(self):

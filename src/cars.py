@@ -19,6 +19,7 @@ import itertools
 from collections import namedtuple
 from functools import partial
 
+from .config import *
 from .laps import Laps
 from .car_state import CarState
 from .sim_info import info
@@ -30,6 +31,7 @@ from .utils import log
 
 counter = itertools.count()
 Deltas = namedtuple('Deltas', 'delta_lead, delta_prev, delta_you')
+BestSplits = namedtuple('BestSplits', 'delta_lead, delta_prev, delta_you')
 
 # -------------------------------------
 class Cars(object):
@@ -142,9 +144,28 @@ class Cars(object):
 		return result
 
 	# -------------------------------------
-	def calc_best_split_car(self):
+	def calc_best_worst(self):
 		# -------------------------------------
-		pass
+		best_worst = dict()
+
+		# Init best/worst splits
+		best_worst['splits'] = dict()
+		best_worst['splits']['best'] = list()
+		best_worst['splits']['worst'] = list()
+		for i in range(SPLIT_COUNT):
+			best_worst['splits']['best'].append({'car_id': None, 'split_time': None})
+			best_worst['splits']['worst'].append({'car_id': None, 'split_time': None})
+
+		for grid_pos, car_id in self.visible_grid:
+			car_state = self.car_states[car_id]
+			# Calc best/worst splits
+			for split_id in range(SPLIT_COUNT):
+				if car_state.inprogress_split != split_id and car_state.live_splits[split_id] != 0 and (best_worst['splits']['best'][split_id]['split_time'] is None or car_state.live_splits[split_id] < best_worst['splits']['best'][split_id]['split_time']):
+					best_worst['splits']['best'][split_id] = {'car_id': car_id, 'split_time': car_state.live_splits[split_id]}
+				if car_state.inprogress_split != split_id and car_state.live_splits[split_id] != 0 and (best_worst['splits']['worst'][split_id]['split_time'] is None or car_state.live_splits[split_id] > best_worst['splits']['worst'][split_id]['split_time']):
+					best_worst['splits']['worst'][split_id] = {'car_id': car_id, 'split_time': car_state.live_splits[split_id]}
+
+		return best_worst
 
 	# -------------------------------------
 	def calc_deltas(self):
