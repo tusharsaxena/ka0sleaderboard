@@ -2,6 +2,8 @@
 ------------TODO------------
 ----------------------------
 
+* Add user setting to manage update frequency (dt variable)
+  - Perhaps have separate record and view update frequencies
 * Add format string in config
 * Colors - best split times
 * Fix car name
@@ -11,7 +13,6 @@
 * Add session delta & predicted lap time
 * Invalid laps -> indicator
 * Pits -> indicator
-* Rename classes to something more meaningful
 * Build configuration GUI
 * Handle replays
 * Handle delta timing better
@@ -36,3 +37,4 @@
 * Handle resets better (specifically deltas)
 * Remove best_mode from opponents.py
 * Clean up code in opponents.py -> calc_deltas_for_grid (i.e. methodify it, instead of repeating the same code 3x)
+* Rename classes to something more meaningful

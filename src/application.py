@@ -75,18 +75,29 @@ class Ka0sLeaderboardApp(Control):
 
 		self.refresh_opacity()
 		self.cars.on_update(dt, include_leader=True, limit=self.number_of_rows)
-		cars = self.cars.calc_deltas()
+		#cars = self.cars.calc_deltas()
+		visible_cars_deltas = self.cars.calc_deltas()
+		log('- - - - - - - - - - - - - - - - - - - -')
+		log('dt                  : ' + str(dt))
+		log('full_grid           : ' + str(self.cars.full_grid))
+		log('visible_grid        : ' + str(self.cars.visible_grid))
+		log('visible_cars_deltas : ' + str(visible_cars_deltas))
+		log('- - - - - - - - - - - - - - - - - - - -')
 
 		for i, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
 
-			if i >= len(cars):
+			if i >= len(self.cars.visible_grid):
 				self.grid.clear_row(i + HEADER_ROWS)
 				continue
 
-			car = cars[i]
-			car_state = self.cars.car_states[car.id]
+			#car_delta = cars[i]
+			(grid_pos, car_id, car_state) = self.cars.visible_grid[i]
+			car_delta = visible_cars_deltas[i]
+			#car_state = self.cars.car_states[car_delta.id]
+			car_state = self.cars.car_states[car_id]
 
-			if car.id == 0:
+			#if car_delta.id == 0:
+			if car_id == 0:
 				color_foreground = COLOR_FOREGROUND_SELF
 				color_background = COLOR_BACKGROUND_SELF
 				opacity_background = OPACITY_BACKGROUND_SELF
@@ -102,7 +113,8 @@ class Ka0sLeaderboardApp(Control):
 
 			# Set label texts
 			if 'COL_POSITION' in COLUMN_POSITIONS:
-				formatted_string = '%-2d' % (car.grid_pos + 1)
+				#formatted_string = '%-2d' % (car_delta.grid_pos + 1)
+				formatted_string = '%-2d' % (grid_pos + 1)
 				cols[COLUMN_POSITIONS['COL_POSITION']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_NAME' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_NAME']].set_text(car_state.driver_name).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
@@ -118,16 +130,16 @@ class Ka0sLeaderboardApp(Control):
 				formatted_string = '%.2f%%' % (car_state.completion_race)
 				cols[COLUMN_POSITIONS['COL_COMPLETION_RACE']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_DIFF_LEAD' in COLUMN_POSITIONS:
-				sign_lead = '+' if car.delta_lead is not None and car.delta_lead >= 0 else '-'
-				delta_lead = '%s%.3fs' % (sign_lead, abs(car.delta_lead)) if car.delta_lead is not None else '+0.000'
+				sign_lead = '+' if car_delta.delta_lead is not None and car_delta.delta_lead >= 0 else '-'
+				delta_lead = '%s%.3fs' % (sign_lead, abs(car_delta.delta_lead)) if car_delta.delta_lead is not None else '+0.000'
 				cols[COLUMN_POSITIONS['COL_DIFF_LEAD']].set_text(delta_lead).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_DIFF_PREV' in COLUMN_POSITIONS:
-				sign_prev = '+' if car.delta_prev is not None and car.delta_prev >= 0 else '-'
-				delta_prev = '%s%.3fs' % (sign_prev, abs(car.delta_prev)) if car.delta_prev is not None else '+0.000'
+				sign_prev = '+' if car_delta.delta_prev is not None and car_delta.delta_prev >= 0 else '-'
+				delta_prev = '%s%.3fs' % (sign_prev, abs(car_delta.delta_prev)) if car_delta.delta_prev is not None else '+0.000'
 				cols[COLUMN_POSITIONS['COL_DIFF_PREV']].set_text(delta_prev).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_DIFF_YOU' in COLUMN_POSITIONS:
-				sign_you = '+' if car.delta_you is not None and car.delta_you >= 0 else '-'
-				delta_you = '%s%.3fs' % (sign_you, abs(car.delta_you)) if car.delta_you is not None else '+0.000'
+				sign_you = '+' if car_delta.delta_you is not None and car_delta.delta_you >= 0 else '-'
+				delta_you = '%s%.3fs' % (sign_you, abs(car_delta.delta_you)) if car_delta.delta_you is not None else '+0.000'
 				cols[COLUMN_POSITIONS['COL_DIFF_YOU']].set_text(delta_you).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			for i in range(SPLIT_COUNT):
 				if 'COL_SPLIT_%d' % (i + 1) in COLUMN_POSITIONS:
