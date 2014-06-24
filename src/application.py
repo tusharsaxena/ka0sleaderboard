@@ -75,28 +75,18 @@ class Ka0sLeaderboardApp(Control):
 
 		self.refresh_opacity()
 		self.cars.on_update(dt, include_leader=True, limit=self.number_of_rows)
-		#cars = self.cars.calc_deltas()
 		visible_cars_deltas = self.cars.calc_deltas()
-		log('- - - - - - - - - - - - - - - - - - - -')
-		log('dt                  : ' + str(dt))
-		log('full_grid           : ' + str(self.cars.full_grid))
-		log('visible_grid        : ' + str(self.cars.visible_grid))
-		log('visible_cars_deltas : ' + str(visible_cars_deltas))
-		log('- - - - - - - - - - - - - - - - - - - -')
 
-		for i, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
+		for grid_row_id, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
 
-			if i >= len(self.cars.visible_grid):
-				self.grid.clear_row(i + HEADER_ROWS)
+			if grid_row_id >= len(self.cars.visible_grid):
+				self.grid.clear_row(grid_row_id + HEADER_ROWS)
 				continue
 
-			#car_delta = cars[i]
-			(grid_pos, car_id, car_state) = self.cars.visible_grid[i]
-			car_delta = visible_cars_deltas[i]
-			#car_state = self.cars.car_states[car_delta.id]
+			(grid_pos, car_id, car_state) = self.cars.visible_grid[grid_row_id]
+			car_delta = visible_cars_deltas[grid_row_id]
 			car_state = self.cars.car_states[car_id]
 
-			#if car_delta.id == 0:
 			if car_id == 0:
 				color_foreground = COLOR_FOREGROUND_SELF
 				color_background = COLOR_BACKGROUND_SELF
@@ -113,7 +103,6 @@ class Ka0sLeaderboardApp(Control):
 
 			# Set label texts
 			if 'COL_POSITION' in COLUMN_POSITIONS:
-				#formatted_string = '%-2d' % (car_delta.grid_pos + 1)
 				formatted_string = '%-2d' % (grid_pos + 1)
 				cols[COLUMN_POSITIONS['COL_POSITION']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_NAME' in COLUMN_POSITIONS:
@@ -141,10 +130,10 @@ class Ka0sLeaderboardApp(Control):
 				sign_you = '+' if car_delta.delta_you is not None and car_delta.delta_you >= 0 else '-'
 				delta_you = '%s%.3fs' % (sign_you, abs(car_delta.delta_you)) if car_delta.delta_you is not None else '+0.000'
 				cols[COLUMN_POSITIONS['COL_DIFF_YOU']].set_text(delta_you).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
-			for i in range(SPLIT_COUNT):
-				if 'COL_SPLIT_%d' % (i + 1) in COLUMN_POSITIONS:
-					formatted_string = '%.3f' % (car_state.live_splits[i] / 1000)
-					cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (i + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+			for split_index in range(SPLIT_COUNT):
+				if 'COL_SPLIT_%d' % (split_index + 1) in COLUMN_POSITIONS:
+					formatted_string = '%.3f' % (car_state.live_splits[split_index] / 1000)
+					cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_CURR_LAP' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_CURR_LAP']].set_text(time_to_string(car_state.current_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_LAST_LAP' in COLUMN_POSITIONS:

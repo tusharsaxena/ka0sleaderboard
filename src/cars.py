@@ -29,7 +29,6 @@ from .utils import log
 # -------------------------------------
 
 counter = itertools.count()
-#Deltas = namedtuple('Deltas', 'id, grid_pos, delta_lead, delta_prev, delta_you, name')
 Deltas = namedtuple('Deltas', 'delta_lead, delta_prev, delta_you')
 
 # -------------------------------------
@@ -95,12 +94,10 @@ class Cars(object):
 			time = car_state.total_time
 			self.laps[car_id].add(car_state.completed_laps, car_state.position, time)
 
-		#self.own_grid_pos, self.full_grid = self._full_grid()
 		self.own_grid_pos, self.full_grid = self._build_full_grid()
 		self.visible_grid = self._build_visible_grid(self.own_grid_pos, self.full_grid, include_leader=include_leader, limit=limit)
 
 	# -------------------------------------
-	#def _build_grid(self):
 	def _build_full_grid(self):
 		# -------------------------------------
 		ordered_car_states = sorted(enumerate(self.car_states), key=_grid_sort_key)
@@ -179,7 +176,6 @@ class Cars(object):
 			delta_you = self.calc_deltas_calculation(car_id, car_state, grid_pos, entry['YOU'])
 
 			# Build deltas object
-			#deltas.append(Deltas(car_id, grid_pos, delta_lead, delta_prev, delta_you, car_state.driver_name))
 			deltas.append(Deltas(delta_lead, delta_prev, delta_you))
 
 		return deltas
