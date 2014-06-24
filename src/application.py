@@ -135,16 +135,27 @@ class Ka0sLeaderboardApp(Control):
 				if 'COL_SPLIT_%d' % (split_index + 1) in COLUMN_POSITIONS:
 					formatted_string = '%.3f' % (car_state.live_splits[split_index] / 1000)
 					cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
-					if best_worst['splits']['best'][split_index]['car_id'] == car_id:
-						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]], COLOR_BEST)
-					elif best_worst['splits']['worst'][split_index]['car_id'] == car_id:
-						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]], COLOR_WORST)
+					if ENABLE_BEST_WORST_COLOR:
+						if best_worst['splits']['best'][split_index]['car_id'] == car_id:
+							self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]], COLOR_BEST)
+						elif best_worst['splits']['worst'][split_index]['car_id'] == car_id:
+							self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]], COLOR_WORST)
 			if 'COL_CURR_LAP' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_CURR_LAP']].set_text(time_to_string(car_state.current_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_LAST_LAP' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_LAST_LAP']].set_text(time_to_string(car_state.last_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				if ENABLE_BEST_WORST_COLOR:
+					if best_worst['last_lap']['best']['car_id'] == car_id:
+						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_LAST_LAP']], COLOR_BEST)
+					elif best_worst['last_lap']['worst']['car_id'] == car_id:
+						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_LAST_LAP']], COLOR_WORST)
 			if 'COL_BEST_LAP' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_BEST_LAP']].set_text(time_to_string(car_state.best_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				if ENABLE_BEST_WORST_COLOR:
+					if best_worst['best_lap']['best']['car_id'] == car_id:
+						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_BEST_LAP']], COLOR_BEST)
+					elif best_worst['best_lap']['worst']['car_id'] == car_id:
+						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_BEST_LAP']], COLOR_WORST)
 			if 'COL_SPEED_CURRENT' in COLUMN_POSITIONS:
 				if SPEED_UNIT == SPEED_UNIT_KMH:
 					formatted_string = '%d %s' % (car_state.speed_kmh_current, SPEED_UNIT['speed_suffix'])
@@ -157,6 +168,11 @@ class Ka0sLeaderboardApp(Control):
 				elif SPEED_UNIT == SPEED_UNIT_MPH:
 					formatted_string = '%.2f %s' % (car_state.speed_mph_max, SPEED_UNIT['speed_suffix'])
 				cols[COLUMN_POSITIONS['COL_SPEED_MAX']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				if ENABLE_BEST_WORST_COLOR:
+					if best_worst['speed_max']['best']['car_id'] == car_id:
+						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPEED_MAX']], COLOR_BEST)
+					elif best_worst['speed_max']['worst']['car_id'] == car_id:
+						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPEED_MAX']], COLOR_WORST)
 
 	# -------------------------------------
 	def update_column_best_worst(self, column, color_dict):

@@ -148,22 +148,50 @@ class Cars(object):
 		# -------------------------------------
 		best_worst = dict()
 
-		# Init best/worst splits
+		# Init best/worst
+		# --- Splits
 		best_worst['splits'] = dict()
 		best_worst['splits']['best'] = list()
 		best_worst['splits']['worst'] = list()
 		for i in range(SPLIT_COUNT):
-			best_worst['splits']['best'].append({'car_id': None, 'split_time': None})
-			best_worst['splits']['worst'].append({'car_id': None, 'split_time': None})
+			best_worst['splits']['best'].append({'car_id': None, 'value': None})
+			best_worst['splits']['worst'].append({'car_id': None, 'value': None})
+		# --- Last lap
+		best_worst['last_lap'] = dict()
+		best_worst['last_lap']['best'] = {'car_id': None, 'value': None}
+		best_worst['last_lap']['worst'] = {'car_id': None, 'value': None}
+		# --- Best lap
+		best_worst['best_lap'] = dict()
+		best_worst['best_lap']['best'] = {'car_id': None, 'value': None}
+		best_worst['best_lap']['worst'] = {'car_id': None, 'value': None}
+		# --- Speed max
+		best_worst['speed_max'] = dict()
+		best_worst['speed_max']['best'] = {'car_id': None, 'value': None}
+		best_worst['speed_max']['worst'] = {'car_id': None, 'value': None}
 
 		for grid_pos, car_id in self.visible_grid:
 			car_state = self.car_states[car_id]
 			# Calc best/worst splits
 			for split_id in range(SPLIT_COUNT):
-				if car_state.inprogress_split != split_id and car_state.live_splits[split_id] != 0 and (best_worst['splits']['best'][split_id]['split_time'] is None or car_state.live_splits[split_id] < best_worst['splits']['best'][split_id]['split_time']):
-					best_worst['splits']['best'][split_id] = {'car_id': car_id, 'split_time': car_state.live_splits[split_id]}
-				if car_state.inprogress_split != split_id and car_state.live_splits[split_id] != 0 and (best_worst['splits']['worst'][split_id]['split_time'] is None or car_state.live_splits[split_id] > best_worst['splits']['worst'][split_id]['split_time']):
-					best_worst['splits']['worst'][split_id] = {'car_id': car_id, 'split_time': car_state.live_splits[split_id]}
+				if car_state.inprogress_split != split_id and car_state.live_splits[split_id] != 0 and (best_worst['splits']['best'][split_id]['value'] is None or car_state.live_splits[split_id] < best_worst['splits']['best'][split_id]['value']):
+					best_worst['splits']['best'][split_id] = {'car_id': car_id, 'value': car_state.live_splits[split_id]}
+				if car_state.inprogress_split != split_id and car_state.live_splits[split_id] != 0 and (best_worst['splits']['worst'][split_id]['value'] is None or car_state.live_splits[split_id] > best_worst['splits']['worst'][split_id]['value']):
+					best_worst['splits']['worst'][split_id] = {'car_id': car_id, 'value': car_state.live_splits[split_id]}
+			# Calc best/worst last lap
+			if car_state.last_lap != 0 and (best_worst['last_lap']['best']['value'] is None or car_state.last_lap < best_worst['last_lap']['best']['value']):
+				best_worst['last_lap']['best'] = {'car_id': car_id, 'value': car_state.last_lap}
+			if car_state.last_lap != 0 and (best_worst['last_lap']['worst']['value'] is None or car_state.last_lap > best_worst['last_lap']['worst']['value']):
+				best_worst['last_lap']['worst'] = {'car_id': car_id, 'value': car_state.last_lap}
+			# Calc best/worst best lap
+			if car_state.best_lap != 0 and (best_worst['best_lap']['best']['value'] is None or car_state.best_lap < best_worst['best_lap']['best']['value']):
+				best_worst['best_lap']['best'] = {'car_id': car_id, 'value': car_state.best_lap}
+			if car_state.best_lap != 0 and (best_worst['best_lap']['worst']['value'] is None or car_state.best_lap > best_worst['best_lap']['worst']['value']):
+				best_worst['best_lap']['worst'] = {'car_id': car_id, 'value': car_state.best_lap}
+			# Calc best/worst speed max
+			if best_worst['speed_max']['best']['value'] is None or car_state.speed_kmh_max > best_worst['speed_max']['best']['value']:
+				best_worst['speed_max']['best'] = {'car_id': car_id, 'value': car_state.speed_kmh_max}
+			if best_worst['speed_max']['worst']['value'] is None or car_state.speed_kmh_max < best_worst['speed_max']['worst']['value']:
+				best_worst['speed_max']['worst'] = {'car_id': car_id, 'value': car_state.speed_kmh_max}
 
 		return best_worst
 

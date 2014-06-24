@@ -72,7 +72,7 @@ OPACITY_BACKGROUND_ROW_1 = 0.2
 
 # Color settings for odd rows (2,4,6,8...)
 COLOR_FOREGROUND_ROW_2 = RGB(255, 255, 255)
-COLOR_BACKGROUND_ROW_2 = RGB(80, 80, 80)
+COLOR_BACKGROUND_ROW_2 = RGB(96, 96, 96)
 OPACITY_BACKGROUND_ROW_2 = 0.2
 
 # Color settings for self
@@ -80,12 +80,16 @@ COLOR_FOREGROUND_SELF = RGB(255, 255, 255)
 COLOR_BACKGROUND_SELF = RGB(192, 192, 0)
 OPACITY_BACKGROUND_SELF = 0.2
 
-# Color settings for best (split/speed/lap time)
+# Enable best/worst coloring [True|False]
+ENABLE_BEST_WORST_COLOR = True
+
+# Color settings for best split/speed/lap time
+# Set it to None if you don't want this to override the normal color for that cell
 COLOR_FOREGROUND_BEST = RGB(32, 255, 32)
 COLOR_BACKGROUND_BEST = None
 OPACITY_BACKGROUND_BEST = None
 
-# Color settings for worst (split/speed/lap time)
+# Color settings for worst split/speed/lap time
 COLOR_FOREGROUND_WORST = RGB(255, 32, 32)
 COLOR_BACKGROUND_WORST = None
 OPACITY_BACKGROUND_WORST = None
