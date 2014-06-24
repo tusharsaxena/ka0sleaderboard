@@ -106,7 +106,7 @@ class Cars(object):
 		for grid_pos, (car, status) in enumerate(ordered_car_states):
 			if car == 0:
 				own_grid_pos = grid_pos
-			grid_positions.append((grid_pos, car, status))
+			grid_positions.append((grid_pos, car))
 		return own_grid_pos, grid_positions
 
 	# -------------------------------------
@@ -142,6 +142,11 @@ class Cars(object):
 		return result
 
 	# -------------------------------------
+	def calc_best_split_car(self):
+		# -------------------------------------
+		pass
+
+	# -------------------------------------
 	def calc_deltas(self):
 		# -------------------------------------
 		entry = dict()
@@ -157,7 +162,8 @@ class Cars(object):
 		grid_pos_lead = 0
 		self.calc_deltas_build_entry(entry, 'LEAD', id_lead, grid_pos_lead)
 
-		for grid_pos, car_id, car_state in self.visible_grid:
+		for grid_pos, car_id in self.visible_grid:
+			car_state = self.car_states[car_id]
 			# Calculate metadata for PREV
 			if grid_pos > 0:
 				if (grid_pos - 1) not in self.visible_grid:

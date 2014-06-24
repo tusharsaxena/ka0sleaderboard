@@ -83,7 +83,7 @@ class Ka0sLeaderboardApp(Control):
 				self.grid.clear_row(grid_row_id + HEADER_ROWS)
 				continue
 
-			(grid_pos, car_id, car_state) = self.cars.visible_grid[grid_row_id]
+			(grid_pos, car_id) = self.cars.visible_grid[grid_row_id]
 			car_delta = visible_cars_deltas[grid_row_id]
 			car_state = self.cars.car_states[car_id]
 
