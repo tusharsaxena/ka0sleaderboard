@@ -30,8 +30,7 @@ from .utils import log
 # -------------------------------------
 
 counter = itertools.count()
-Deltas = namedtuple('Deltas', 'delta_lead, delta_prev, delta_you')
-BestSplits = namedtuple('BestSplits', 'delta_lead, delta_prev, delta_you')
+Deltas = namedtuple('Deltas', 'delta_time_lead, delta_time_prev, delta_time_you, delta_distance_lead_mi, delta_distance_prev_mi, delta_distance_you_mi, delta_distance_lead_km, delta_distance_prev_km, delta_distance_you_km')
 
 # -------------------------------------
 class Cars(object):
@@ -226,43 +225,90 @@ class Cars(object):
 			self.calc_deltas_build_entry(entry, 'PREV', id_prev, grid_pos_prev)
 
 			# Calculate deltas
-			delta_lead = self.calc_deltas_calculation(car_id, car_state, grid_pos, entry['LEAD'])
-			delta_prev = self.calc_deltas_calculation(car_id, car_state, grid_pos, entry['PREV'])
-			delta_you = self.calc_deltas_calculation(car_id, car_state, grid_pos, entry['YOU'])
+			"""
+			delta_time_lead = self.calc_deltas_time_calculation(car_id, grid_pos, entry['LEAD'])
+			delta_time_prev = self.calc_deltas_time_calculation(car_id, grid_pos, entry['PREV'])
+			delta_time_you = self.calc_deltas_time_calculation(car_id, grid_pos, entry['YOU'])
+			delta_distance_lead_km, delta_distance_lead_mi = self.calc_deltas_distance_calculation(car_id, grid_pos, entry['LEAD'])
+			delta_distance_prev_km, delta_distance_prev_mi = self.calc_deltas_distance_calculation(car_id, grid_pos, entry['PREV'])
+			delta_distance_you_km, delta_distance_you_mi = self.calc_deltas_distance_calculation(car_id, grid_pos, entry['YOU'])
+			"""
+			delta_time_lead, delta_distance_lead_km, delta_distance_lead_mi = self.calc_deltas_calculation(car_id, grid_pos, entry['LEAD'])
+			delta_time_prev, delta_distance_prev_km, delta_distance_prev_mi = self.calc_deltas_calculation(car_id, grid_pos, entry['PREV'])
+			delta_time_you, delta_distance_you_km, delta_distance_you_mi = self.calc_deltas_calculation(car_id, grid_pos, entry['YOU'])
 
 			# Build deltas object
-			deltas.append(Deltas(delta_lead, delta_prev, delta_you))
+			deltas.append(Deltas(delta_time_lead, delta_time_prev, delta_time_you, delta_distance_lead_mi, delta_distance_prev_mi, delta_distance_you_mi, delta_distance_lead_km, delta_distance_prev_km, delta_distance_you_km))
 
 		return deltas
 
 	# -------------------------------------
-	def calc_deltas_build_entry(self, entry, mode, id, grid_pos):
+	def calc_deltas_build_entry(self, entry, mode, car_id, grid_pos):
 		# -------------------------------------
 		entry[mode] = dict()
 		entry[mode]['grid_pos'] = grid_pos
-		entry[mode]['laps'] = self.laps[id]
-		entry[mode]['completed_laps'] = self.car_states[id].completed_laps
-		entry[mode]['position'] = self.car_states[id].position
-		entry[mode]['time'] = self.car_states[id].total_time
+		entry[mode]['laps'] = self.laps[car_id]
+		entry[mode]['completed_laps'] = self.car_states[car_id].completed_laps
+		entry[mode]['position'] = self.car_states[car_id].position
+		entry[mode]['time'] = self.car_states[car_id].total_time
+		entry[mode]['distance_km'] = self.car_states[car_id].distance_race_km
+		entry[mode]['distance_mi'] = self.car_states[car_id].distance_race_mi
 
+	"""
 	# -------------------------------------
-	def calc_deltas_calculation(self, car_id, car_state, grid_pos, entry):
+	def calc_deltas_time_calculation(self, car_id, grid_pos, entry):
 		# -------------------------------------
-		# Get time at position
+		# Get sign and time at position
 		if grid_pos > entry['grid_pos']:
-			time_at_position = entry['laps'].time_at_position(car_state.completed_laps, car_state.position)
+			time_at_position = entry['laps'].time_at_position(self.car_states[car_id].completed_laps, self.car_states[car_id].position)
 			sign_lead = 1
 		else:
 			time_at_position = self.laps[car_id].time_at_position(entry['completed_laps'], entry['position'])
 			sign_lead = -1
 
-		# Calculate delta
+		# Calculate time delta
 		if time_at_position is None:
 			delta = None
 		else:
 			delta = (entry['time'] - time_at_position) / 1000.0 * sign_lead
 
 		return delta
+
+	# -------------------------------------
+	def calc_deltas_distance_calculation(self, car_id, grid_pos, entry):
+		# -------------------------------------
+		# Get sign
+		if grid_pos > entry['grid_pos']:
+			sign_lead = 1
+		else:
+			sign_lead = -1
+
+		# Calculate distance delta
+		delta_km = abs(entry['distance_km'] - self.car_states[car_id].distance_race_km) * sign_lead
+		delta_mi = abs(entry['distance_mi'] - self.car_states[car_id].distance_race_mi) * sign_lead
+
+		return (delta_km, delta_mi)
+	"""
+	# -------------------------------------
+	def calc_deltas_calculation(self, car_id, grid_pos, entry):
+		# -------------------------------------
+		# Get sign and time at position
+		if grid_pos > entry['grid_pos']:
+			time_at_position = entry['laps'].time_at_position(self.car_states[car_id].completed_laps, self.car_states[car_id].position)
+			sign_lead = 1
+		else:
+			time_at_position = self.laps[car_id].time_at_position(entry['completed_laps'], entry['position'])
+			sign_lead = -1
+
+		# Calculate time/distance delta
+		if time_at_position is None:
+			delta_time = None
+		else:
+			delta_time = (entry['time'] - time_at_position) / 1000.0 * sign_lead
+		delta_km = abs(entry['distance_km'] - self.car_states[car_id].distance_race_km) * sign_lead
+		delta_mi = abs(entry['distance_mi'] - self.car_states[car_id].distance_race_mi) * sign_lead
+
+		return (delta_time, delta_km, delta_mi)
 
 # -------------------------------------
 def _grid_sort_key(e):
