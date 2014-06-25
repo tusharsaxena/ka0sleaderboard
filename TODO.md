@@ -2,40 +2,54 @@
 ------------TODO------------
 ----------------------------
 
-* Add user setting to manage update frequency (dt variable)
+* [Feature] Add average speed column
+* [Feature] Add session delta & predicted lap time
+* [Feature] Add user setting to manage update frequency (dt variable)
   - Perhaps have separate record and view update frequencies
-* Add format string in config
-* Add distance based deltas and distance driven
-  - D:\Games\SteamApps\common\assettocorsa\content\tracks\nurburgring\ui\ui_track.json
-* Add average speed column
-* Add session delta & predicted lap time
-* Invalid laps -> indicator
-* Pits -> indicator
-* Build configuration GUI
-* Handle replays
-* Handle delta timing better
-* Fix RaceStatus.first_line_crossed for practice/hotlap modes
+* [Feature] Add format string in config
+* [Feature] Invalid laps -> indicator
+* [Feature] Pits -> indicator
+* [Feature] Build configuration GUI
+* [Feature] Handle replays
+* [Performance] Handle delta timing better
+* [Bug] Fix RaceStatus.first_line_crossed for practice/hotlap modes
   - This should automatically fix COL_COMPLETION_LAP display
-* Fix RaceStatus.number_of_laps for practice/hotlap modes
+* [Bug] Fix RaceStatus.number_of_laps for practice/hotlap modes
   - Handle COL_COMPLETION_RACE display in this case (use N/A?)
-* Fix flickering of COL_COMPLETION_LAP when restarting a practice session
-
+* [Bug] Fix flickering of COL_COMPLETION_LAP when restarting a practice session
+* [Bug] Drag Race
+	KLB> Exception: Traceback (most recent call last):
+	File "apps/python/ka0sleaderboard\ka0sleaderboard.py", line 43, in acUpdate
+		app.on_update(dt)
+	File "apps/python/ka0sleaderboard\src\application.py", line 78, in on_update
+		self.cars.on_update(dt, include_leader=True, limit=self.number_of_rows)
+	File "apps/python/ka0sleaderboard\src\cars.py", line 96, in on_update
+		self.laps[car_id].add(car_state.completed_laps, car_state.position, time)
+	File "apps/python/ka0sleaderboard\src\laps.py", line 125, in add
+		self.laps[lap].add(position, time)
+	File "apps/python/ka0sleaderboard\src\laps.py", line 55, in add
+		if not self._is_need_to_skip(position, time):
+	File "apps/python/ka0sleaderboard\src\laps.py", line 78, in _is_need_to_skip
+		if time - self.times[-1] < self.resolution_ms:
+	IndexError: array index out of range
 ----------------------------
 ------------DONE------------
 ----------------------------
 
-* GIT!
-* sim_info.py -> SPageFileGraphic -> (i) isInPit (ii) currentSectorIndex (iii) lastSectorTime ==> Useless
-* Fix configuration in code
-* sim_info.py -> SPageFileStatic (i) sectorCount (ii) _carModel
-* Split times in separate columns
-* App icon
+* [Feature] GIT!
+* [Feature] sim_info.py -> SPageFileGraphic -> (i) isInPit (ii) currentSectorIndex (iii) lastSectorTime ==> Useless
+* [Performance] Fix configuration in code
+* [Feature] sim_info.py -> SPageFileStatic (i) sectorCount (ii) _carModel
+* [Feature] Split times in separate columns
+* [Feature] App icon
   - assettocorsa\content\gui\icons
-* Colors - header rows, alternate rows, player row
-* Handle resets better (specifically deltas)
-* Remove best_mode from opponents.py
-* Clean up code in opponents.py -> calc_deltas_for_grid (i.e. methodify it, instead of repeating the same code 3x)
-* Rename classes to something more meaningful
-* Colors - best split times
-* Fix car name
+* [Feature] Colors - header rows, alternate rows, player row
+* [Bug] Handle resets better (specifically deltas)
+* [Performance] Remove best_mode from opponents.py
+* [Performance] Clean up code in opponents.py -> calc_deltas_for_grid (i.e. methodify it, instead of repeating the same code 3x)
+* [Performance] Rename classes to something more meaningful
+* [Feature] Colors - best split times
+* [Feature] Fix car name
   - D:\Games\SteamApps\common\assettocorsa\content\cars\abarth500\ui\ui_car.json
+* [Feature] Add distance based deltas and distance driven
+  - D:\Games\SteamApps\common\assettocorsa\content\tracks\nurburgring\ui\ui_track.json

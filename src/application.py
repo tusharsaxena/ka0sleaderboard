@@ -15,6 +15,7 @@
 
 import ac
 import os
+import time
 
 from .config import *
 from .gui.widgets import Control, Grid, time_to_string
@@ -34,6 +35,7 @@ class Ka0sLeaderboardApp(Control):
 
 		Control.app_id = app_id
 		super().__init__(app_id)
+		self.last_timestamp = 0
 		self.number_of_rows = DEFAULT_NUMBER_OF_ROWS
 		self._save_dir = os.path.join(os.path.expanduser('~'), '.AssettoCorsaKa0sLeaderboard')
 		self.settings = Settings(os.path.join(self._save_dir, 'settings.json'), DEFAULT_SETTINGS, auto_save=True)
@@ -72,9 +74,17 @@ class Ka0sLeaderboardApp(Control):
 	# -------------------------------------
 	def on_update(self, dt):
 		# -------------------------------------
-
 		self.refresh_opacity()
 		self.cars.on_update(dt, include_leader=True, limit=self.number_of_rows)
+
+		# Refresh display only every UPDATE_FREQUENCY milliseconds
+		# Let the data refresh happen every update anyways
+		current_timestamp = time.time()
+		if (current_timestamp - self.last_timestamp) * 1000 < UPDATE_FREQUENCY:
+			return
+		self.last_timestamp = current_timestamp
+
+
 		visible_cars_deltas = self.cars.calc_deltas()
 		best_worst = self.cars.calc_best_worst()
 
