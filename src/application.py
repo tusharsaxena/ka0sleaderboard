@@ -74,16 +74,14 @@ class Ka0sLeaderboardApp(Control):
 	# -------------------------------------
 	def on_update(self, dt):
 		# -------------------------------------
-		self.refresh_opacity()
-		self.cars.on_update(dt, include_leader=True, limit=self.number_of_rows)
-
 		# Refresh display only every UPDATE_FREQUENCY milliseconds
-		# Let the data refresh happen every update anyways
 		current_timestamp = time.time()
-		if (current_timestamp - self.last_timestamp) * 1000 < UPDATE_FREQUENCY:
+		if (current_timestamp - self.last_timestamp) < UPDATE_FREQUENCY:
 			return
 		self.last_timestamp = current_timestamp
 
+		self.refresh_opacity()
+		self.cars.on_update(dt, include_leader=True, limit=self.number_of_rows)
 
 		visible_cars_deltas = self.cars.calc_deltas()
 		best_worst = self.cars.calc_best_worst()

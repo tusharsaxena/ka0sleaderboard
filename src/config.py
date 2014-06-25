@@ -20,6 +20,7 @@ from .gui.colors import RGB
 # !!! DO NOT MODIFY THIS !!!
 # -------------------------------------
 
+KM_TO_MILES = 1.60934
 SPEED_UNIT_KMH = {'speed_suffix': 'kmh', 'distance_suffix_large': 'km', 'distance_suffix_small': 'm', 'distance_conversion_factor': 1000}
 SPEED_UNIT_MPH = {'speed_suffix': 'mph', 'distance_suffix_large': 'mi', 'distance_suffix_small': 'yd', 'distance_conversion_factor': 1760}
 
@@ -49,8 +50,13 @@ PREVIOUS_LAP_SPLITS_DECAY_TIME = 10000
 # Speed unit of measurement [SPEED_UNIT_MPH|SPEED_UNIT_KMH]
 SPEED_UNIT = SPEED_UNIT_KMH
 
-# How often to refresh the display (in ms)
-UPDATE_FREQUENCY = 75
+# How often to refresh the app display
+# --- Average framerate you get in-game
+AVERAGE_FRAMERATE = 40
+# --- Frames to skip before updating the app display
+# --- Increase this for slower updates (e.g. if you have a slower PC)
+# --- Decrease this for faster updates (0 for real-time)
+UPDATE_EVERY_X_FRAMES = 2
 
 # ---------- Window Settings ----------
 WINDOW_OPACITY = 0.8
@@ -212,8 +218,8 @@ COL_SETTINGS = {
 }
 
 # Defines which columns are shown and the order in which they are shown in the app window
-COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DISTANCE_LAP', 'COL_COMPLETION_RACE', 'COL_DISTANCE_RACE', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_TIME_PREV', 'COL_DIFF_TIME_YOU', 'COL_DIFF_DISTANCE_LEAD', 'COL_DIFF_DISTANCE_PREV', 'COL_DIFF_DISTANCE_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
-#COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
+#COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DISTANCE_LAP', 'COL_COMPLETION_RACE', 'COL_DISTANCE_RACE', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_TIME_PREV', 'COL_DIFF_TIME_YOU', 'COL_DIFF_DISTANCE_LEAD', 'COL_DIFF_DISTANCE_PREV', 'COL_DIFF_DISTANCE_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
+COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
 
 # -------------------------------------
 # Derived Settings
@@ -260,4 +266,4 @@ DEFAULT_SETTINGS = {'number_of_rows': DEFAULT_NUMBER_OF_ROWS, 'number_of_columns
 COLOR_BEST = {'foreground': COLOR_FOREGROUND_BEST, 'background': COLOR_BACKGROUND_BEST, 'opacity': OPACITY_BACKGROUND_BEST}
 COLOR_WORST = {'foreground': COLOR_FOREGROUND_WORST, 'background': COLOR_BACKGROUND_WORST, 'opacity': OPACITY_BACKGROUND_WORST}
 
-KM_TO_MILES = 1.60934
+UPDATE_FREQUENCY = (1.0 / float(AVERAGE_FRAMERATE)) * float(UPDATE_EVERY_X_FRAMES)
