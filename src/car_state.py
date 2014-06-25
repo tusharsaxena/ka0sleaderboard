@@ -19,6 +19,7 @@ import codecs
 import itertools
 import json
 import os
+import re
 
 from .config import *
 from .sim_info import info
@@ -28,6 +29,8 @@ from .utils import Signal, log
 # Globals
 # -------------------------------------
 CAR_NAME_DICT = dict()
+TRACK_LENGTH_DICT = dict()
+RE_NON_DECIMAL = re.compile(r'[^\d.]+')
 
 # -------------------------------------
 class CarState:
@@ -42,17 +45,17 @@ class CarState:
 		self.car_id = car_id
 		self.car_name_id = ac.getCarName(self.car_id)
 		self.car_name = self.getFullCarName()
-		self.track_name = ac.getTrackName(self.car_id)
+		self.track_name_id = ac.getTrackName(self.car_id)
 		self.track_configuration = ac.getTrackConfiguration(self.car_id)
 		self.driver_name = ac.getDriverName(self.car_id)
 		self.number_of_laps = info.graphics.numberOfLaps if info.graphics.numberOfLaps > 0 else 2
+		self.track_length_km, self.track_length_mi = self.getTrackLength()
 
 		self.reset()
 
 	# -------------------------------------
 	def getFullCarName(self):
 		# -------------------------------------
-
 		if self.car_name_id in CAR_NAME_DICT:
 			car_name = CAR_NAME_DICT[self.car_name_id]
 		else:
@@ -69,6 +72,31 @@ class CarState:
 		return car_name
 
 	# -------------------------------------
+	def getTrackLength(self):
+		# -------------------------------------
+		if 'km' in TRACK_LENGTH_DICT:
+			track_length_km = TRACK_LENGTH_DICT['km']
+			track_length_mi = TRACK_LENGTH_DICT['mi']
+		else:
+			try:
+				ui_track_json_file_path = os.path.join(os.getcwd(), u'content', u'tracks', self.track_name_id, u'ui', u'ui_track.json')
+				with codecs.open(ui_track_json_file_path, "rb", encoding="windows-1252") as ui_track_json_file:
+					data = ui_track_json_file.read().replace('\n', '').replace('\r', '').replace('\t', '')
+				json_data = json.loads(data)
+				track_length_str = json_data['length']
+
+				track_length_nondecimal = RE_NON_DECIMAL.sub('', track_length_str)
+				track_length_km = float(track_length_nondecimal)
+				track_length_mi = round(track_length_km / KM_TO_MILES, 3)
+
+				TRACK_LENGTH_DICT['km'] = track_length_km
+				TRACK_LENGTH_DICT['mi'] = track_length_mi
+			except Exception:
+				track_length_km = track_length_mi = 0
+
+		return track_length_km, track_length_mi
+
+	# -------------------------------------
 	def reset(self):
 		# -------------------------------------
 		self._lap_handled = False
@@ -78,6 +106,10 @@ class CarState:
 		self.completed_laps = 0
 		self.completion_lap = 0
 		self.completion_race = 0
+		self.distance_lap_km = 0
+		self.distance_lap_mi = 0
+		self.distance_race_km = 0
+		self.distance_race_mi = 0
 		self.last_splits = ac.getLastSplits(self.car_id)
 		self.current_splits = ac.getCurrentSplits(self.car_id)
 		self.live_splits = ac.getCurrentSplits(self.car_id)
@@ -111,11 +143,16 @@ class CarState:
 		if self.first_line_crossed == False and self.completed_laps == 0 and self.position <= 0.01:
 			self.first_line_crossed = True
 		if self.first_line_crossed == True:
-			self.completion_lap = self.position * 100
-			self.completion_race = (self.completed_laps + self.position) / self.number_of_laps * 100
+			self.completion_lap = self.position * 100.0
+			self.completion_race = (self.completed_laps + self.position) / self.number_of_laps * 100.0
 		else:
-			self.completion_lap = (1 - self.position) * 100 * -1
-			self.completion_race = (1 - self.position) / self.number_of_laps * 100 * -1
+			self.completion_lap = (1 - self.position) * 100.0 * -1.0
+			self.completion_race = (1 - self.position) / self.number_of_laps * 100 * -1.0
+
+		self.distance_lap_km = self.completion_lap * self.track_length_km / 100.0
+		self.distance_lap_mi = self.completion_lap * self.track_length_mi / 100.0
+		self.distance_race_km = (self.completed_laps * self.track_length_km) + self.distance_lap_km
+		self.distance_race_mi = (self.completed_laps * self.track_length_mi) + self.distance_lap_mi
 
 		self.last_splits = ac.getLastSplits(self.car_id)
 		self.current_splits = ac.getCurrentSplits(self.car_id)
@@ -161,7 +198,7 @@ class CarState:
 	@property
 	def session_key(self):
 		# -------------------------------------
-		return '-'.join([self.track_name, self.track_configuration, self.car_name])
+		return '-'.join([self.track_name_id, self.track_configuration, self.car_name])
 
 	# -------------------------------------
 	@property

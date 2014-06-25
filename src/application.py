@@ -121,6 +121,18 @@ class Ka0sLeaderboardApp(Control):
 			if 'COL_COMPLETION_RACE' in COLUMN_POSITIONS:
 				formatted_string = '%.2f%%' % (car_state.completion_race)
 				cols[COLUMN_POSITIONS['COL_COMPLETION_RACE']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+			if 'COL_DISTANCE_LAP' in COLUMN_POSITIONS:
+				if SPEED_UNIT == SPEED_UNIT_KMH:
+					formatted_string = '%.2f %s' % (car_state.distance_lap_km, SPEED_UNIT['distance_suffix_large'])
+				elif SPEED_UNIT == SPEED_UNIT_MPH:
+					formatted_string = '%.2f %s' % (car_state.distance_lap_mi, SPEED_UNIT['distance_suffix_large'])
+				cols[COLUMN_POSITIONS['COL_DISTANCE_LAP']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+			if 'COL_DISTANCE_RACE' in COLUMN_POSITIONS:
+				if SPEED_UNIT == SPEED_UNIT_KMH:
+					formatted_string = '%.2f %s' % (car_state.distance_race_km, SPEED_UNIT['distance_suffix_large'])
+				elif SPEED_UNIT == SPEED_UNIT_MPH:
+					formatted_string = '%.2f %s' % (car_state.distance_race_mi, SPEED_UNIT['distance_suffix_large'])
+				cols[COLUMN_POSITIONS['COL_DISTANCE_RACE']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_DIFF_LEAD' in COLUMN_POSITIONS:
 				sign_lead = '+' if car_delta.delta_lead is not None and car_delta.delta_lead >= 0 else '-'
 				delta_lead = '%s%.3fs' % (sign_lead, abs(car_delta.delta_lead)) if car_delta.delta_lead is not None else '+0.000'

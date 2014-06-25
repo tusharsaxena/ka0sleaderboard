@@ -5,10 +5,9 @@
 * Add user setting to manage update frequency (dt variable)
   - Perhaps have separate record and view update frequencies
 * Add format string in config
-* Fix car name
-  - D:\Games\SteamApps\common\assettocorsa\content\cars\abarth500\ui\ui_car.json
 * Add distance based deltas and distance driven
   - D:\Games\SteamApps\common\assettocorsa\content\tracks\nurburgring\ui\ui_track.json
+* Add average speed column
 * Add session delta & predicted lap time
 * Invalid laps -> indicator
 * Pits -> indicator
@@ -38,3 +37,5 @@
 * Clean up code in opponents.py -> calc_deltas_for_grid (i.e. methodify it, instead of repeating the same code 3x)
 * Rename classes to something more meaningful
 * Colors - best split times
+* Fix car name
+  - D:\Games\SteamApps\common\assettocorsa\content\cars\abarth500\ui\ui_car.json
