@@ -107,9 +107,11 @@ class Ka0sLeaderboardApp(Control):
 				formatted_string = '%-2d' % (grid_pos + 1)
 				cols[COLUMN_POSITIONS['COL_POSITION']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_NAME' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_NAME']].set_text(car_state.driver_name).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				trimmed_column = self.trim_column('COL_NAME', car_state.driver_name, 2)
+				cols[COLUMN_POSITIONS['COL_NAME']].set_text(trimmed_column).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_CAR' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_CAR']].set_text(car_state.car_name).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				trimmed_column = self.trim_column('COL_CAR', car_state.car_name)
+				cols[COLUMN_POSITIONS['COL_CAR']].set_text(trimmed_column).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			if 'COL_LAPS' in COLUMN_POSITIONS:
 				formatted_string = '%d/%d' % (car_state.completed_laps, car_state.number_of_laps)
 				cols[COLUMN_POSITIONS['COL_LAPS']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
@@ -173,6 +175,11 @@ class Ka0sLeaderboardApp(Control):
 						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPEED_MAX']], COLOR_BEST)
 					elif best_worst['speed_max']['worst']['car_id'] == car_id:
 						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPEED_MAX']], COLOR_WORST)
+
+	# -------------------------------------
+	def trim_column(self, col_name, value, extra_time=0):
+		# -------------------------------------
+		return value[:COL_SETTINGS[col_name]['width'] - extra_time]
 
 	# -------------------------------------
 	def update_column_best_worst(self, column, color_dict):

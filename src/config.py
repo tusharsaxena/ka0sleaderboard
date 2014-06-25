@@ -56,7 +56,7 @@ WINDOW_PIN_WIDTH = 35 # Pixels
 
 # ----------- Font Settings -----------
 FONT_SIZE = 14
-LETTER_WIDTH = FONT_SIZE / 1.8 # Approximate letter width. You would need to adjust the divisor if you change FONT_SIZE
+LETTER_WIDTH = FONT_SIZE / 2.0 # Approximate letter width. You would need to adjust the divisor if you change FONT_SIZE
 ROW_HEIGHT = 16 # should be greater than FONT_SIZE
 
 # -------------- Colors ---------------
@@ -117,57 +117,57 @@ COL_SETTINGS = {
 	},
 	'COL_CAR': {
 		'label': 'Car',
-		'width': 15,
+		'width': 18,
 		'align': 'left'
 	},
 	'COL_LAPS': {
 		'label': 'Laps',
-		'width': 8,
+		'width': 6,
 		'align': 'right'
 	},
 	'COL_COMPLETION_LAP': {
 		'label': 'Lap %',
-		'width': 8,
+		'width': 9,
 		'align': 'right'
 	},
 	'COL_COMPLETION_RACE': {
 		'label': 'Race %',
-		'width': 8,
+		'width': 9,
 		'align': 'right'
 	},
 	'COL_DIFF_LEAD': {
 		'label': '+Lead',
-		'width': 9,
+		'width': 10,
 		'align': 'right'
 	},
 	'COL_DIFF_PREV': {
 		'label': '+Prev',
-		'width': 9,
+		'width': 10,
 		'align': 'right'
 	},
 	'COL_DIFF_YOU': {
 		'label': '+You',
-		'width': 9,
+		'width': 10,
 		'align': 'right'
 	},
 	'COL_SPLIT': {
 		'label': 'S',
-		'width': 7,
+		'width': 8,
 		'align': 'right'
 	},
 	'COL_CURR_LAP': {
 		'label': 'Curr',
-		'width': 8,
+		'width': 9,
 		'align': 'right'
 	},
 	'COL_LAST_LAP': {
 		'label': 'Last',
-		'width': 8,
+		'width': 9,
 		'align': 'right'
 	},
 	'COL_BEST_LAP': {
 		'label': 'Best',
-		'width': 8,
+		'width': 9,
 		'align': 'right'
 	},
 	'COL_SPEED_CURRENT': {
