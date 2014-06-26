@@ -96,19 +96,23 @@ class Ka0sLeaderboardApp(Control):
 			car_delta = visible_cars_deltas[grid_row_id]
 			car_state = self.cars.car_states[car_id]
 
-			if car_id == 0:
-				color_foreground = COLOR_FOREGROUND_SELF
-				color_background = COLOR_BACKGROUND_SELF
-				opacity_background = OPACITY_BACKGROUND_SELF
+			if grid_row_id % 2 == 0:
+				color_foreground = COLOR_FOREGROUND_ROW_1
+				color_background = COLOR_BACKGROUND_ROW_1
+				opacity_background = OPACITY_BACKGROUND_ROW_1
 			else:
-				if grid_row_id % 2 == 0:
-					color_foreground = COLOR_FOREGROUND_ROW_1
-					color_background = COLOR_BACKGROUND_ROW_1
-					opacity_background = OPACITY_BACKGROUND_ROW_1
-				else:
-					color_foreground = COLOR_FOREGROUND_ROW_2
-					color_background = COLOR_BACKGROUND_ROW_2
-					opacity_background = OPACITY_BACKGROUND_ROW_2
+				color_foreground = COLOR_FOREGROUND_ROW_2
+				color_background = COLOR_BACKGROUND_ROW_2
+				opacity_background = OPACITY_BACKGROUND_ROW_2
+
+			if car_id == 0 and ENABLE_SELF_COLOR:
+				if COLOR_FOREGROUND_SELF:
+					color_foreground = COLOR_FOREGROUND_SELF
+				if COLOR_BACKGROUND_SELF:
+					color_background = COLOR_BACKGROUND_SELF
+				if OPACITY_BACKGROUND_SELF:
+					opacity_background = OPACITY_BACKGROUND_SELF
+			else:
 
 			# Set label texts
 			# --- COL_POSITION ---

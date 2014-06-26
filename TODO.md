@@ -4,13 +4,13 @@
 
 * [Feature] Add average speed column
 * [Feature] Add session delta & predicted lap time
-* [Feature] Add user setting to manage update frequency (dt variable)
-  - Perhaps have separate record and view update frequencies
 * [Feature] Add format string in config
 * [Feature] Invalid laps -> indicator
 * [Feature] Pits -> indicator
 * [Feature] Build configuration GUI
 * [Feature] Handle replays
+* [Feature] Add multiple windows
+* [Feature] Add graphs
 * [Performance] Handle delta timing better
 * [Bug] Fix RaceStatus.first_line_crossed for practice/hotlap modes
   - This should automatically fix COL_COMPLETION_LAP display
@@ -53,3 +53,5 @@
   - D:\Games\SteamApps\common\assettocorsa\content\cars\abarth500\ui\ui_car.json
 * [Feature] Add distance based deltas and distance driven
   - D:\Games\SteamApps\common\assettocorsa\content\tracks\nurburgring\ui\ui_track.json
+* [Feature] Add user setting to manage update frequency (dt variable)
+  - Perhaps have separate record and view update frequencies

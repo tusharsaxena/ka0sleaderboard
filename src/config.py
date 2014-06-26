@@ -80,12 +80,16 @@ COLOR_FOREGROUND_ROW_1 = RGB(255, 255, 255)
 COLOR_BACKGROUND_ROW_1 = RGB(0, 0, 0)
 OPACITY_BACKGROUND_ROW_1 = 0.2
 
-# Color settings for odd rows (2,4,6,8...)
+# Color settings for even rows (2,4,6,8...)
 COLOR_FOREGROUND_ROW_2 = RGB(255, 255, 255)
 COLOR_BACKGROUND_ROW_2 = RGB(96, 96, 96)
 OPACITY_BACKGROUND_ROW_2 = 0.2
 
+# Enable self coloring [True|False]
+ENABLE_SELF_COLOR = True
+
 # Color settings for self
+# Set these values to None if you don't want this to override the normal color for that cell
 COLOR_FOREGROUND_SELF = RGB(255, 255, 255)
 COLOR_BACKGROUND_SELF = RGB(192, 192, 0)
 OPACITY_BACKGROUND_SELF = 0.2
@@ -94,7 +98,7 @@ OPACITY_BACKGROUND_SELF = 0.2
 ENABLE_BEST_WORST_COLOR = True
 
 # Color settings for best split/speed/lap time
-# Set it to None if you don't want this to override the normal color for that cell
+# Set these values to None if you don't want this to override the normal color for that cell
 COLOR_FOREGROUND_BEST = RGB(32, 255, 32)
 COLOR_BACKGROUND_BEST = None
 OPACITY_BACKGROUND_BEST = None
@@ -218,8 +222,14 @@ COL_SETTINGS = {
 }
 
 # Defines which columns are shown and the order in which they are shown in the app window
+# Full
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DISTANCE_LAP', 'COL_COMPLETION_RACE', 'COL_DISTANCE_RACE', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_TIME_PREV', 'COL_DIFF_TIME_YOU', 'COL_DIFF_DISTANCE_LEAD', 'COL_DIFF_DISTANCE_PREV', 'COL_DIFF_DISTANCE_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
+# Default
 COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
+# Minimal
+#COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_DIFF_TIME_LEAD']
+# Drag Race
+#COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CURR_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
 
 # -------------------------------------
 # Derived Settings
