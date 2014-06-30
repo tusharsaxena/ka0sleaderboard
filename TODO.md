@@ -8,6 +8,7 @@
 * [Feature] Invalid laps -> indicator
 * [Feature] Pits -> indicator
 * [Feature] Build configuration GUI
+  - Add separate configurations per session type
 * [Feature] Handle replays
 * [Feature] Add multiple windows
 * [Feature] Add graphs

@@ -112,7 +112,6 @@ class Ka0sLeaderboardApp(Control):
 					color_background = COLOR_BACKGROUND_SELF
 				if OPACITY_BACKGROUND_SELF:
 					opacity_background = OPACITY_BACKGROUND_SELF
-			else:
 
 			# Set label texts
 			# --- COL_POSITION ---
