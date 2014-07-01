@@ -18,7 +18,7 @@ import os
 import time
 
 from .config import *
-from .gui.widgets import Control, Grid, time_to_string
+from ..gui.widgets import Control, Grid, time_to_string
 from .cars import Cars
 from .settings import Settings
 from .sim_info import info

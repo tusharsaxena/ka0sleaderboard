@@ -16,13 +16,13 @@
 # Add User home directory to path
 import sys
 
-sys.path.insert(0, 'apps/python/ka0sleaderboard/DLLs')
+sys.path.insert(0, 'apps/python/ka0sleaderboard/klb/dll')
 
 # Import log_trackback
-from src.utils import log_traceback
+from klb.src.utils import log_traceback
 
 try:
-	from src.application import app
+	from klb.src.application import app
 except:
 	log_traceback()
 	raise

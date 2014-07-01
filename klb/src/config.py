@@ -13,7 +13,7 @@
 # -------------------------------------
 
 import ac
-from .gui.colors import RGB
+from ..gui.colors import RGB
 
 # -------------------------------------
 # Global Variables
