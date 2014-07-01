@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 
 # -----------------------------------------------------------------------------
-# Title       : application.py
+# Title       : applaps.py
 # Author      : aDd1kTeD2Ka0s (add1kted2ka0s@gmail.com)
 # Date        : 20-Jun-2014
-# Description : Ka0s Leaderboard - Main AC application
+# Description : Ka0s Leaderboard - AC application - Laps
 #             : Original code by Rombik
 # -----------------------------------------------------------------------------
 
@@ -14,31 +14,28 @@
 # -------------------------------------
 
 import ac
-import os
 import time
 
 from .config import *
 from ..gui.widgets import Control, Grid, time_to_string
 from .cars import Cars
-from .settings import Settings
 from .sim_info import info
 from .utils import log
 
 # -------------------------------------
-class Ka0sLeaderboardApp(Control):
+class AppLaps(Control):
 	# -------------------------------------
+
+	NAME = 'Ka0s Laps'
 
 	# -------------------------------------
 	def __init__(self):
 		# -------------------------------------
-		app_id = ac.newApp(NAME)
+		app_id = ac.newApp(self.NAME)
 
 		Control.app_id = app_id
 		super().__init__(app_id)
 		self.last_timestamp = 0
-		self.number_of_rows = DEFAULT_NUMBER_OF_ROWS
-		self._save_dir = os.path.join(os.path.expanduser('~'), '.AssettoCorsaKa0sLeaderboard')
-		self.settings = Settings(os.path.join(self._save_dir, 'settings.json'), DEFAULT_SETTINGS, auto_save=True)
 		self.cars = Cars()
 
 	# -------------------------------------
@@ -47,10 +44,6 @@ class Ka0sLeaderboardApp(Control):
 		# Initialize grid
 		self.set_size(MAX_WIDTH, MAX_HEIGHT).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
 		self.grid = Grid(N_LABELS, len(COLUMN_WIDTHS), ROW_HEIGHT, COLUMN_WIDTHS, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET)
-
-		# Load Settings
-		#self.pos_count_label.current_value = self.settings['number_of_positions']
-		#self.columns_label.current_value = self.settings['number_of_columns']
 
 		# Set column labels
 		self.grid.set_texts(*((0,) + COLUMN_LABELS))
@@ -69,7 +62,7 @@ class Ka0sLeaderboardApp(Control):
 		# Update grid
 		self.update_grid_visibility()
 
-		return NAME
+		return self.NAME
 
 	# -------------------------------------
 	def on_update(self, dt):
@@ -81,7 +74,7 @@ class Ka0sLeaderboardApp(Control):
 		self.last_timestamp = current_timestamp
 
 		self.refresh_opacity()
-		self.cars.on_update(dt, include_leader=True, limit=self.number_of_rows)
+		self.cars.on_update(dt, include_leader=True, limit=DEFAULT_NUMBER_OF_ROWS)
 
 		visible_cars_deltas = self.cars.calc_deltas()
 		best_worst = self.cars.calc_best_worst()
@@ -261,9 +254,9 @@ class Ka0sLeaderboardApp(Control):
 	# -------------------------------------
 	def update_grid_visibility(self):
 		# -------------------------------------
-		for i in range(self.number_of_rows + HEADER_ROWS, len(self.grid.rows)):
+		for i in range(DEFAULT_NUMBER_OF_ROWS + HEADER_ROWS, len(self.grid.rows)):
 			self.grid.hide_row(i)
-		for i in range(HEADER_ROWS, self.number_of_rows + HEADER_ROWS):
+		for i in range(HEADER_ROWS, DEFAULT_NUMBER_OF_ROWS + HEADER_ROWS):
 			self.grid.show_row(i)
 		self.set_size(self.size.x, self.grid.height + GRID_TOP_OFFSET)
 		self.set_size(self.grid.width + WINDOW_BORDER + WINDOW_PIN_WIDTH, self.size.y)
@@ -279,4 +272,4 @@ def time_left_as_string():
 # -------------------------------------
 # Main
 # -------------------------------------
-app = Ka0sLeaderboardApp()
+app_laps = AppLaps()

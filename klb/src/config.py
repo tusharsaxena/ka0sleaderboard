@@ -29,10 +29,6 @@ SPEED_UNIT_MPH = {'speed_suffix': 'mph', 'distance_suffix_large': 'mi', 'distanc
 # -------------------------------------
 
 # ----------- App Settings ------------
-# Name of the App
-# You should not really need to change this =)
-NAME = 'Ka0s Leaderboard'
-
 # Toggle whether to always include the leader [True|False]
 INCLUDE_LEADER = True
 
