@@ -12,6 +12,9 @@
 * [Feature] Handle replays
 * [Feature] Add multiple windows
 * [Feature] Add graphs
+* [Feature] Add hotlap mode
+* [Feature] Add drag mode
+* [Feature] Add drift mode
 * [Performance] Handle delta timing better
 * [Bug] Fix RaceStatus.first_line_crossed for practice/hotlap modes
   - This should automatically fix COL_COMPLETION_LAP display
