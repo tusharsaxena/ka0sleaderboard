@@ -16,11 +16,11 @@
 import ac
 import time
 
-from .config import *
-from ..gui.widgets import Control, Grid, time_to_string
 from .appdata import app_data
-from .sim_info import info
-from .utils import log
+from .config import *
+from ..lib.sim_info import info
+from ..lib.utils import log
+from ..lib.widgets import Control, Grid, time_to_string
 
 # -------------------------------------
 class AppLeaderboard(Control):
@@ -31,10 +31,8 @@ class AppLeaderboard(Control):
 	# -------------------------------------
 	def __init__(self):
 		# -------------------------------------
-		app_id = ac.newApp(self.NAME)
-
-		Control.app_id = app_id
-		super().__init__(app_id)
+		self.app_id = ac.newApp(self.NAME)
+		super().__init__(self.app_id)
 		self.last_timestamp = 0
 
 	# -------------------------------------
@@ -42,7 +40,7 @@ class AppLeaderboard(Control):
 		# -------------------------------------
 		# Initialize grid
 		self.set_size(MAX_WIDTH, MAX_HEIGHT).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
-		self.grid = Grid(N_LABELS, len(COLUMN_WIDTHS), ROW_HEIGHT, COLUMN_WIDTHS, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET)
+		self.grid = Grid(N_LABELS, len(COLUMN_WIDTHS), ROW_HEIGHT, COLUMN_WIDTHS, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET, app_id=self.app_id)
 
 		# Set column labels
 		self.grid.set_texts(*((0,) + COLUMN_LABELS))
@@ -73,11 +71,6 @@ class AppLeaderboard(Control):
 		self.last_timestamp = current_timestamp
 
 		self.refresh_opacity()
-
-		app_data.cars.on_update(dt, include_leader=True, limit=DEFAULT_NUMBER_OF_ROWS)
-
-		app_data.visible_cars_deltas = app_data.cars.calc_deltas()
-		app_data.best_worst = app_data.cars.calc_best_worst()
 
 		for grid_row_id, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
 

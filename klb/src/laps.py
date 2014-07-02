@@ -17,7 +17,7 @@ import array
 import bisect
 import struct
 
-from .utils import log
+from ..lib.utils import log
 
 # -------------------------------------
 def interpolate(x, y0, y1, x0, x1):

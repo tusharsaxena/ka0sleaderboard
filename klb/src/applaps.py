@@ -17,10 +17,10 @@ import ac
 import time
 
 from .config import *
-from ..gui.widgets import Control, Grid, time_to_string
-from .cars import Cars
-from .sim_info import info
-from .utils import log
+from ..lib.widgets import Control, Grid, time_to_string
+from .appdata import app_data
+from ..lib.sim_info import info
+from ..lib.utils import log
 
 # -------------------------------------
 class AppLaps(Control):
@@ -31,19 +31,16 @@ class AppLaps(Control):
 	# -------------------------------------
 	def __init__(self):
 		# -------------------------------------
-		app_id = ac.newApp(self.NAME)
-
-		Control.app_id = app_id
-		super().__init__(app_id)
+		self.app_id = ac.newApp(self.NAME)
+		super().__init__(self.app_id)
 		self.last_timestamp = 0
-		self.cars = Cars()
 
 	# -------------------------------------
 	def on_startup(self, ac_version):
 		# -------------------------------------
 		# Initialize grid
 		self.set_size(MAX_WIDTH, MAX_HEIGHT).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
-		self.grid = Grid(N_LABELS, len(COLUMN_WIDTHS), ROW_HEIGHT, COLUMN_WIDTHS, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET)
+		self.grid = Grid(N_LABELS, len(COLUMN_WIDTHS), ROW_HEIGHT, COLUMN_WIDTHS, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET, app_id=self.app_id)
 
 		# Set column labels
 		self.grid.set_texts(*((0,) + COLUMN_LABELS))
@@ -74,20 +71,16 @@ class AppLaps(Control):
 		self.last_timestamp = current_timestamp
 
 		self.refresh_opacity()
-		self.cars.on_update(dt, include_leader=True, limit=DEFAULT_NUMBER_OF_ROWS)
-
-		visible_cars_deltas = self.cars.calc_deltas()
-		best_worst = self.cars.calc_best_worst()
 
 		for grid_row_id, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
 
-			if grid_row_id >= len(self.cars.visible_grid):
+			if grid_row_id >= len(app_data.cars.visible_grid):
 				self.grid.clear_row(grid_row_id + HEADER_ROWS)
 				continue
 
-			(grid_pos, car_id) = self.cars.visible_grid[grid_row_id]
-			car_delta = visible_cars_deltas[grid_row_id]
-			car_state = self.cars.car_states[car_id]
+			(grid_pos, car_id) = app_data.cars.visible_grid[grid_row_id]
+			car_delta = app_data.visible_cars_deltas[grid_row_id]
+			car_state = app_data.cars.car_states[car_id]
 
 			if grid_row_id % 2 == 0:
 				color_foreground = COLOR_FOREGROUND_ROW_1
@@ -193,9 +186,9 @@ class AppLaps(Control):
 					formatted_string = '%.3f' % (car_state.live_splits[split_index] / 1000)
 					cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 					if ENABLE_BEST_WORST_COLOR:
-						if best_worst['splits']['best'][split_index]['car_id'] == car_id:
+						if app_data.best_worst['splits']['best'][split_index]['car_id'] == car_id:
 							self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]], COLOR_BEST)
-						elif best_worst['splits']['worst'][split_index]['car_id'] == car_id:
+						elif app_data.best_worst['splits']['worst'][split_index]['car_id'] == car_id:
 							self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]], COLOR_WORST)
 			# --- COL_CURR_LAP ---
 			if 'COL_CURR_LAP' in COLUMN_POSITIONS:
@@ -204,17 +197,17 @@ class AppLaps(Control):
 			if 'COL_LAST_LAP' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_LAST_LAP']].set_text(time_to_string(car_state.last_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 				if ENABLE_BEST_WORST_COLOR:
-					if best_worst['last_lap']['best']['car_id'] == car_id:
+					if app_data.best_worst['last_lap']['best']['car_id'] == car_id:
 						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_LAST_LAP']], COLOR_BEST)
-					elif best_worst['last_lap']['worst']['car_id'] == car_id:
+					elif app_data.best_worst['last_lap']['worst']['car_id'] == car_id:
 						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_LAST_LAP']], COLOR_WORST)
 			# --- COL_BEST_LAP ---
 			if 'COL_BEST_LAP' in COLUMN_POSITIONS:
 				cols[COLUMN_POSITIONS['COL_BEST_LAP']].set_text(time_to_string(car_state.best_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 				if ENABLE_BEST_WORST_COLOR:
-					if best_worst['best_lap']['best']['car_id'] == car_id:
+					if app_data.best_worst['best_lap']['best']['car_id'] == car_id:
 						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_BEST_LAP']], COLOR_BEST)
-					elif best_worst['best_lap']['worst']['car_id'] == car_id:
+					elif app_data.best_worst['best_lap']['worst']['car_id'] == car_id:
 						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_BEST_LAP']], COLOR_WORST)
 			# --- COL_SPEED_CURRENT ---
 			if 'COL_SPEED_CURRENT' in COLUMN_POSITIONS:
@@ -231,9 +224,9 @@ class AppLaps(Control):
 					formatted_string = '%.2f %s' % (car_state.speed_mph_max, SPEED_UNIT['speed_suffix'])
 				cols[COLUMN_POSITIONS['COL_SPEED_MAX']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 				if ENABLE_BEST_WORST_COLOR:
-					if best_worst['speed_max']['best']['car_id'] == car_id:
+					if app_data.best_worst['speed_max']['best']['car_id'] == car_id:
 						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPEED_MAX']], COLOR_BEST)
-					elif best_worst['speed_max']['worst']['car_id'] == car_id:
+					elif app_data.best_worst['speed_max']['worst']['car_id'] == car_id:
 						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPEED_MAX']], COLOR_WORST)
 
 	# -------------------------------------

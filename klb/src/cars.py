@@ -22,8 +22,8 @@ from functools import partial
 from .config import *
 from .laps import Laps
 from .car_state import CarState
-from .sim_info import info
-from .utils import log
+from ..lib.sim_info import info
+from ..lib.utils import log
 
 # -------------------------------------
 # Globals

@@ -18,7 +18,7 @@ import time
 
 from .config import *
 from .cars import Cars
-from .utils import log
+from ..lib.utils import log
 
 # -------------------------------------
 class AppData():

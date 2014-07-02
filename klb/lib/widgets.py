@@ -5,9 +5,9 @@
 # Title       : widgets.py
 # Author      : aDd1kTeD2Ka0s (add1kted2ka0s@gmail.com)
 # Date        : 20-Jun-2014
-# Description : Ka0s Leaderboard - __init__.py
-#             : Original author - @softgrip
-#             : http://www.assettocorsa.net/forum/index.php?threads/rivali-tempo-4-4.3215/
+# Description : Ka0s Leaderboard - widgets.py
+# 			  : Original author - @softgrip
+# 			  : http://www.assettocorsa.net/forum/index.php?threads/rivali-tempo-4-4.3215/
 # -----------------------------------------------------------------------------
 
 # -------------------------------------
@@ -33,14 +33,11 @@ def scale(n):
 # -------------------------------------
 class Control():
 	# -------------------------------------
-	app_id = 0
 
 	# -------------------------------------
-	def __init__(self, _id):
+	def __init__(self, app_id):
 		# -------------------------------------
-		if not Control.app_id:
-			raise Exception('Need to define app_id before initiating GUI controls.')
-		self._id = _id
+		self.app_id = app_id
 		self.opacity = 0.1
 		self.border = 0
 		self.size = XY(0, 0)
@@ -60,13 +57,13 @@ class Control():
 	# -------------------------------------
 	def add_click_listener(self, func):
 		# -------------------------------------
-		ac.addOnClickedListener(self._id, func)
+		ac.addOnClickedListener(self.app_id, func)
 		return self
 
 	# -------------------------------------
 	def add_render_callback(self, func):
 		# -------------------------------------
-		ac.addRenderCallback(self._id, func)
+		ac.addRenderCallback(self.app_id, func)
 		return self
 
 	# -------------------------------------
@@ -74,7 +71,7 @@ class Control():
 		# -------------------------------------
 		self.rgb = rgb
 		self.alpha = a
-		ac.setFontColor(self._id, rgb.red, rgb.green, rgb.blue, a)
+		ac.setFontColor(self.app_id, rgb.red, rgb.green, rgb.blue, a)
 		return self
 
 	# -------------------------------------
@@ -87,7 +84,7 @@ class Control():
 	def set_visible(self, visible=True):
 		# -------------------------------------
 		self.is_visible = visible
-		ac.setVisible(self._id, int(visible))
+		ac.setVisible(self.app_id, int(visible))
 		if self.children:
 			for child in self.children:
 				child.set_visible(visible)
@@ -109,39 +106,39 @@ class Control():
 	def set_size(self, *xy):
 		# -------------------------------------
 		self.size = XY(*xy)
-		ac.setSize(self._id, scale(self.size.x), scale(self.size.y))
+		ac.setSize(self.app_id, scale(self.size.x), scale(self.size.y))
 		return self
 
 	# -------------------------------------
 	def set_border(self, border):
 		# -------------------------------------
 		self.border = border
-		ac.drawBorder(self._id, self.border)
+		ac.drawBorder(self.app_id, self.border)
 		return self
 
 	# -------------------------------------
 	def set_bg_opacity(self, opacity):
 		# -------------------------------------
 		self.opacity = opacity
-		ac.setBackgroundOpacity(self._id, self.opacity)
+		ac.setBackgroundOpacity(self.app_id, self.opacity)
 		return self
 
 	# -------------------------------------
 	def align(self, alignment):
 		# -------------------------------------
-		ac.setFontAlignment(self._id, alignment)
+		ac.setFontAlignment(self.app_id, alignment)
 		return self
 
 	# -------------------------------------
 	def hide_icon(self):
 		# -------------------------------------
-		ac.setIconPosition(self._id, 0, -10000)
+		ac.setIconPosition(self.app_id, 0, -10000)
 		return self
 
 	# -------------------------------------
 	def hide_title(self):
 		# -------------------------------------
-		ac.setTitlePosition(self._id, 0, -10000)
+		ac.setTitlePosition(self.app_id, 0, -10000)
 		return self
 
 	# -------------------------------------
@@ -149,9 +146,9 @@ class Control():
 		# -------------------------------------
 		self.pos = XY(*xy)
 		if (parent and parent.pos):
-			ac.setPosition(self._id, scale(self.pos.x + parent.pos.x), scale(self.pos.y + parent.pos.y))
+			ac.setPosition(self.app_id, scale(self.pos.x + parent.pos.x), scale(self.pos.y + parent.pos.y))
 		else:
-			ac.setPosition(self._id, scale(self.pos.x), scale(self.pos.y))
+			ac.setPosition(self.app_id, scale(self.pos.x), scale(self.pos.y))
 		if self.children:
 			for child in self.children:
 				child.set_pos(*child.pos, parent=self)
@@ -165,13 +162,13 @@ class Control():
 	# -------------------------------------
 	def set_bg_image(self, file):
 		# -------------------------------------
-		ac.setBackgroundTexture(self._id, file)
+		ac.setBackgroundTexture(self.app_id, file)
 		return self
 
 	# -------------------------------------
 	def set_bg_color(self, rgb):
 		# -------------------------------------
-		ac.setBackgroundColor(self._id, rgb.red, rgb.green, rgb.blue)
+		ac.setBackgroundColor(self.app_id, rgb.red, rgb.green, rgb.blue)
 		# background is not updated if the opacity does not change.
 		self.refresh_opacity()
 		return self
@@ -179,7 +176,7 @@ class Control():
 	# -------------------------------------
 	def set_font_size(self, size):
 		# -------------------------------------
-		ac.setFontSize(self._id, scale(size))
+		ac.setFontSize(self.app_id, scale(size))
 		if self.children:
 			for child in self.children:
 				child.set_font_size(size)
@@ -188,13 +185,13 @@ class Control():
 	# -------------------------------------
 	def set_text(self, text):
 		# -------------------------------------
-		ac.setText(self._id, text)
+		ac.setText(self.app_id, text)
 		return self
 
 	# -------------------------------------
 	def get_text(self):
 		# -------------------------------------
-		return ac.getText(self._id)
+		return ac.getText(self.app_id)
 
 	# -------------------------------------
 	def add_child(self, *children):
@@ -209,20 +206,20 @@ class Control():
 class Label(Control):
 	# -------------------------------------
 	# -------------------------------------
-	def __init__(self, *text):
+	def __init__(self, text=None, app_id=None):
 		# -------------------------------------
 		if text:
-			super().__init__(ac.addLabel(Control.app_id, text[0]))
+			super().__init__(ac.addLabel(app_id, text))
 		else:
-			super().__init__(ac.addLabel(Control.app_id, ''))
+			super().__init__(ac.addLabel(app_id, ''))
 
 # -------------------------------------
 class SplitLabel(Label):
 	# -------------------------------------
 	# -------------------------------------
-	def __init__(self, split):
+	def __init__(self, split=None, app_id=None):
 		# -------------------------------------
-		super().__init__()
+		super().__init__(text=None, app_id=app_id)
 		self.set_split(split).align('right').set_size(64, 40)
 
 	# -------------------------------------
@@ -235,9 +232,9 @@ class SplitLabel(Label):
 class DiffLabel(Label):
 	# -------------------------------------
 	# -------------------------------------
-	def __init__(self, diff):
+	def __init__(self, diff=None, app_id=None):
 		# -------------------------------------
-		super().__init__()
+		super().__init__(text=None, app_id=app_id)
 		self.set_diff(diff).align('right')
 
 	# -------------------------------------
@@ -261,9 +258,9 @@ class DiffLabel(Label):
 class TimeLabel(Label):
 	# -------------------------------------
 	# -------------------------------------
-	def __init__(self, time=None):
+	def __init__(self, time=None, app_id=None):
 		# -------------------------------------
-		super().__init__(time_to_string(time))
+		super().__init__(text=time_to_string(time), app_id=app_id)
 
 	# -------------------------------------
 	def set_time(self, time):
@@ -277,9 +274,9 @@ class Alert(Label):
 	flash_speed = 0.03
 
 	# -------------------------------------
-	def __init__(self, text):
+	def __init__(self, text=None, app_id=None):
 		# -------------------------------------
-		super().__init__(text)
+		super().__init__(text=text, app_id=app_id)
 		self.flash = False
 		self.active = False
 
@@ -311,9 +308,9 @@ class Alert(Label):
 class Image(Label):
 	# -------------------------------------
 	# -------------------------------------
-	def __init__(self, filename):
+	def __init__(self, filename=None, app_id=None):
 		# -------------------------------------
-		super().__init__()
+		super().__init__(text=None, app_id=app_id)
 		self.set_bg_image(filename)
 
 # -------------------------------------
@@ -337,20 +334,20 @@ class Texture():
 	# -------------------------------------
 	def __init__(self, filename):
 		# -------------------------------------
-		self._id = ac.newTexture(filename)
+		self.app_id = ac.newTexture(filename)
 
 	# -------------------------------------
 	def render(self, x, y, width, height):
 		# -------------------------------------
-		ac.glQuadTextured(x, y, width, height, self._id)
+		ac.glQuadTextured(x, y, width, height, self.app_id)
 
 # -------------------------------------
 class ToggleImage(Label):
 	# -------------------------------------
 	# -------------------------------------
-	def __init__(self, filenames):
+	def __init__(self, filenames=None, app_id=None):
 		# -------------------------------------
-		super().__init__()
+		super().__init__(text=None, app_id=app_id)
 		self.filenames = filenames
 		self.toggle()
 
@@ -382,7 +379,7 @@ class ToggleableLabelAdapter(object):
 		else:
 			assert current < len(self.texts)
 			self._current_i = current
-		from ..utils import log
+		from .utils import log
 
 		log('toggle %s - %s - %s' % (self._current_i, self.current_value, self.current_text))
 		self.set_text(self.current_text)
@@ -416,21 +413,23 @@ class ToggleableLabelAdapter(object):
 class Grid:
 	# -------------------------------------
 	# -------------------------------------
-	def __init__(self, nrows, ncols, row_height, col_widths, cell_class=Label, font_size=None, x=0, y=0, horizontal_gap=0, vertical_gap=1):
+	def __init__(self, nrows, ncols, row_height, col_widths, cell_class=Label, font_size=None, x=0, y=0, horizontal_gap=0, vertical_gap=1, app_id=None):
 		# -------------------------------------
 		self.rows = []
 		self.vertical_gap = vertical_gap
 		self.horizontal_gap = horizontal_gap
-		for i in range(nrows):
+
+		for row_num in range(nrows):
 			cols = []
-			y_offset = i * (row_height + vertical_gap)
-			for j in range(ncols):
-				cell = cell_class()
-				if j == 0:
+			y_offset = row_num * (row_height + vertical_gap)
+			for col_num in range(ncols):
+				# cell = cell_class(app_id=app_id)
+				cell = Label(app_id=app_id)
+				if col_num == 0:
 					x_offset = 0
 				else:
-					x_offset = sum(col_widths[:j]) + j * horizontal_gap
-				cell.set_size(col_widths[j], row_height).set_pos(x + x_offset, y + y_offset)
+					x_offset = sum(col_widths[:col_num]) + col_num * horizontal_gap
+				cell.set_size(col_widths[col_num], row_height).set_pos(x + x_offset, y + y_offset)
 				if font_size:
 					cell.set_font_size(font_size)
 				cols.append(cell)

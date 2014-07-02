@@ -22,8 +22,8 @@ import os
 import re
 
 from .config import *
-from .sim_info import info
-from .utils import Signal, log
+from ..lib.sim_info import info
+from ..lib.utils import Signal, log
 
 # -------------------------------------
 # Globals
