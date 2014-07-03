@@ -5,7 +5,7 @@
 # Title       : colors.py
 # Author      : aDd1kTeD2Ka0s (add1kted2ka0s@gmail.com)
 # Date        : 20-Jun-2014
-# Description : Ka0s Leaderboard - colors.py
+# Description : Ka0s Leaderboard - Colors
 #             : Original code by Rombik
 # -----------------------------------------------------------------------------
 

@@ -15,7 +15,10 @@
 * [Feature] Add hotlap mode
 * [Feature] Add drag mode
 * [Feature] Add drift mode
-* [Performance] Handle delta timing better
+* [Feature] Handle delta timing better
+* [Feature] [Maybe] Temporarily color a lp or sector time as soon as it completes
+* [Performance] Don't update GUI apps when they are hidden
+  - ac.addOnAppActivatedListener() and ac.addOnAppDismissedListener()
 * [Bug] Fix RaceStatus.first_line_crossed for practice/hotlap modes
   - This should automatically fix COL_COMPLETION_LAP display
 * [Bug] Fix RaceStatus.number_of_laps for practice/hotlap modes

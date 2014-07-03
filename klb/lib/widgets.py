@@ -5,7 +5,7 @@
 # Title       : widgets.py
 # Author      : aDd1kTeD2Ka0s (add1kted2ka0s@gmail.com)
 # Date        : 20-Jun-2014
-# Description : Ka0s Leaderboard - widgets.py
+# Description : Ka0s Leaderboard - Widgets
 # 			  : Original author - @softgrip
 # 			  : http://www.assettocorsa.net/forum/index.php?threads/rivali-tempo-4-4.3215/
 # -----------------------------------------------------------------------------
@@ -423,8 +423,7 @@ class Grid:
 			cols = []
 			y_offset = row_num * (row_height + vertical_gap)
 			for col_num in range(ncols):
-				# cell = cell_class(app_id=app_id)
-				cell = Label(app_id=app_id)
+				cell = cell_class(app_id=app_id)
 				if col_num == 0:
 					x_offset = 0
 				else:
