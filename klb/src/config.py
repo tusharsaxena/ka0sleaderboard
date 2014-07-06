@@ -104,6 +104,18 @@ COLOR_FOREGROUND_WORST = RGB(255, 32, 32)
 COLOR_BACKGROUND_WORST = None
 OPACITY_BACKGROUND_WORST = None
 
+# -------------------------------------
+# Global Variables
+# !!! DO NOT MODIFY THIS !!!
+# -------------------------------------
+
+SPLIT_COUNT = len(ac.getCurrentSplits(0))
+
+COLOR_BEST = {'foreground': COLOR_FOREGROUND_BEST, 'background': COLOR_BACKGROUND_BEST, 'opacity': OPACITY_BACKGROUND_BEST}
+COLOR_WORST = {'foreground': COLOR_FOREGROUND_WORST, 'background': COLOR_BACKGROUND_WORST, 'opacity': OPACITY_BACKGROUND_WORST}
+
+UPDATE_FREQUENCY = (1.0 / float(AVERAGE_FRAMERATE)) * float(UPDATE_EVERY_X_FRAMES)
+
 # ---------- Column Settings ----------
 # Defines the available columns
 #	'<COLUMN_NAME>': {          # <COLUMN_NAME> = Identifier used in the code
@@ -218,17 +230,17 @@ COL_SETTINGS = {
 }
 
 # Defines which columns are shown and the order in which they are shown in the app window
-# Full
-#COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DISTANCE_LAP', 'COL_COMPLETION_RACE', 'COL_DISTANCE_RACE', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_TIME_PREV', 'COL_DIFF_TIME_YOU', 'COL_DIFF_DISTANCE_LEAD', 'COL_DIFF_DISTANCE_PREV', 'COL_DIFF_DISTANCE_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
 # Default
 COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
+# Full
+#COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DISTANCE_LAP', 'COL_COMPLETION_RACE', 'COL_DISTANCE_RACE', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_TIME_PREV', 'COL_DIFF_TIME_YOU', 'COL_DIFF_DISTANCE_LEAD', 'COL_DIFF_DISTANCE_PREV', 'COL_DIFF_DISTANCE_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
 # Minimal
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_DIFF_TIME_LEAD']
 # Drag Race
 #COLUMN_LAYOUT = ['COL_POSITION', 'COL_NAME', 'COL_CURR_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
 
 # -------------------------------------
-# Derived Settings
+# Derived Settings - App Leaderboard
 # !!! DO NOT MODIFY THIS !!!
 # -------------------------------------
 HEADER_ROWS = 1
@@ -237,7 +249,6 @@ COLUMN_WIDTHS = tuple()
 COLUMN_ALIGNS = tuple()
 MAX_WIDTH = WINDOW_BORDER + WINDOW_PIN_WIDTH
 COLUMN_POSITIONS = dict()
-SPLIT_COUNT = len(ac.getCurrentSplits(0))
 column_counter = 0
 
 for entry_id in COLUMN_LAYOUT:
@@ -269,7 +280,65 @@ DEFAULT_NUMBER_OF_ROWS = NUMBER_OF_ROWS
 DEFAULT_NUMBER_OF_COLUMNS = len(COLUMN_LABELS)
 DEFAULT_SETTINGS = {'number_of_rows': DEFAULT_NUMBER_OF_ROWS, 'number_of_columns': DEFAULT_NUMBER_OF_COLUMNS}
 
-COLOR_BEST = {'foreground': COLOR_FOREGROUND_BEST, 'background': COLOR_BACKGROUND_BEST, 'opacity': OPACITY_BACKGROUND_BEST}
-COLOR_WORST = {'foreground': COLOR_FOREGROUND_WORST, 'background': COLOR_BACKGROUND_WORST, 'opacity': OPACITY_BACKGROUND_WORST}
+COL_SETTINGS_LAPS = {
+	'COL_LAP_NUM': {
+		'label': '#',
+		'width': 5,
+		'align': 'left'
+	},
+	'COL_SPLIT': {
+		'label': 'S',
+		'width': 8,
+		'align': 'right'
+	},
+	'COL_LAP_TIME': {
+		'label': 'Curr',
+		'width': 9,
+		'align': 'right'
+	}
+}
 
-UPDATE_FREQUENCY = (1.0 / float(AVERAGE_FRAMERATE)) * float(UPDATE_EVERY_X_FRAMES)
+# Defines which columns are shown and the order in which they are shown in the app window
+# Default
+COLUMN_LAYOUT_APP_LAPS = ['COL_LAP_NUM', 'COL_SPLIT', 'COL_LAP_TIME']
+
+# -------------------------------------
+# Derived Settings - App Laps
+# !!! DO NOT MODIFY THIS !!!
+# -------------------------------------
+HEADER_ROWS_APP_LAPS = 1
+COLUMN_LABELS_APP_LAPS = tuple()
+COLUMN_WIDTHS_APP_LAPS = tuple()
+COLUMN_ALIGNS_APP_LAPS = tuple()
+MAX_WIDTH_APP_LAPS = WINDOW_BORDER + WINDOW_PIN_WIDTH
+COLUMN_POSITIONS_APP_LAPS = dict()
+column_counter = 0
+
+for entry_id in COLUMN_LAYOUT_APP_LAPS:
+	entry = COL_SETTINGS_LAPS[entry_id]
+	if entry_id == 'COL_SPLIT':
+		for i in range(SPLIT_COUNT):
+			COLUMN_LABELS_APP_LAPS += (entry['label'] + str(i + 1),)
+			COLUMN_WIDTHS_APP_LAPS += (round(LETTER_WIDTH * entry['width']),)
+			COLUMN_ALIGNS_APP_LAPS += (entry['align'],)
+			COLUMN_POSITIONS_APP_LAPS[entry_id + '_' + str(i + 1)] = column_counter
+			MAX_WIDTH_APP_LAPS += (LETTER_WIDTH * entry['width'])
+			column_counter += 1
+	else:
+		COLUMN_LABELS_APP_LAPS += (entry['label'],)
+		COLUMN_WIDTHS_APP_LAPS += (round(LETTER_WIDTH * entry['width']),)
+		COLUMN_ALIGNS_APP_LAPS += (entry['align'],)
+		COLUMN_POSITIONS_APP_LAPS[entry_id] = column_counter
+		MAX_WIDTH_APP_LAPS += (LETTER_WIDTH * entry['width'])
+		column_counter += 1
+
+del column_counter
+
+NUMBER_ROWS_VARIANTS_APP_LAPS = range(2, 11)
+N_LABELS_APP_LAPS = HEADER_ROWS_APP_LAPS + max(NUMBER_ROWS_VARIANTS_APP_LAPS)
+GRID_TOP_OFFSET_APP_LAPS = WINDOW_TOP_OFFSET + WINDOW_BORDER * 2
+MAX_HEIGHT_APP_LAPS = GRID_TOP_OFFSET_APP_LAPS + ROW_HEIGHT * N_LABELS_APP_LAPS
+
+DEFAULT_NUMBER_OF_ROWS_APP_LAPS = NUMBER_OF_ROWS
+DEFAULT_NUMBER_OF_COLUMNS_APP_LAPS = len(COLUMN_LABELS_APP_LAPS)
+DEFAULT_SETTINGS_APP_LAPS = {'number_of_rows': DEFAULT_NUMBER_OF_ROWS_APP_LAPS, 'number_of_columns': DEFAULT_NUMBER_OF_COLUMNS_APP_LAPS}

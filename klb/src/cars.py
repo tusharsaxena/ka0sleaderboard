@@ -254,41 +254,6 @@ class Cars(object):
 		entry[mode]['distance_km'] = self.car_states[car_id].distance_race_km
 		entry[mode]['distance_mi'] = self.car_states[car_id].distance_race_mi
 
-	"""
-	# -------------------------------------
-	def calc_deltas_time_calculation(self, car_id, grid_pos, entry):
-		# -------------------------------------
-		# Get sign and time at position
-		if grid_pos > entry['grid_pos']:
-			time_at_position = entry['laps'].time_at_position(self.car_states[car_id].completed_laps, self.car_states[car_id].position)
-			sign_lead = 1
-		else:
-			time_at_position = self.laps[car_id].time_at_position(entry['completed_laps'], entry['position'])
-			sign_lead = -1
-
-		# Calculate time delta
-		if time_at_position is None:
-			delta = None
-		else:
-			delta = (entry['time'] - time_at_position) / 1000.0 * sign_lead
-
-		return delta
-
-	# -------------------------------------
-	def calc_deltas_distance_calculation(self, car_id, grid_pos, entry):
-		# -------------------------------------
-		# Get sign
-		if grid_pos > entry['grid_pos']:
-			sign_lead = 1
-		else:
-			sign_lead = -1
-
-		# Calculate distance delta
-		delta_km = abs(entry['distance_km'] - self.car_states[car_id].distance_race_km) * sign_lead
-		delta_mi = abs(entry['distance_mi'] - self.car_states[car_id].distance_race_mi) * sign_lead
-
-		return (delta_km, delta_mi)
-	"""
 	# -------------------------------------
 	def calc_deltas_calculation(self, car_id, grid_pos, entry):
 		# -------------------------------------

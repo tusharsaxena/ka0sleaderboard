@@ -126,6 +126,8 @@ class CarState:
 		self.speed_ms_max = 0
 		self.speed_mph_max = 0
 		self.speed_kmh_max = 0
+		self.laps = dict()
+		self.splits = dict()
 
 	# -------------------------------------
 	def on_update(self, dt, inf=float('inf')):
@@ -184,6 +186,30 @@ class CarState:
 		self.speed_kmh_current = ac.getCarState(self.car_id, acsys.CS.SpeedKMH)
 		if self.speed_kmh_current > self.speed_kmh_max:
 			self.speed_kmh_max = self.speed_kmh_current
+
+		"""
+		log('------------------------------')
+		log('Car: %s %s' % (self.car_id, self.driver_name))
+		log('Current Splits: %s' % (self.current_splits))
+		log('---')
+		log('Laps: %s' % str(self.laps))
+		log('Splits: %s' % str(self.splits))
+		"""
+		self.laps[self.completed_laps + 1] = self.current_lap
+		self.splits[self.completed_laps + 1] = self.current_splits
+		for i, current_split in enumerate(self.current_splits):
+			if current_split == 0:
+				if self.inprogress_split == i:
+					self.splits[self.completed_laps + 1][i] = (self.current_lap - sum(self.current_splits))
+				else:
+					self.splits[self.completed_laps + 1][i] = 0
+			else:
+				self.splits[self.completed_laps + 1][i] = current_split
+		"""
+		log('---')
+		log('Laps: %s' % str(self.laps))
+		log('Splits: %s' % str(self.splits))
+		"""
 
 		is_new_lap = self.completed_laps > self._last_lap_number or (self.current_lap and self.current_lap < 300)
 		if is_new_lap and not self._lap_handled:
