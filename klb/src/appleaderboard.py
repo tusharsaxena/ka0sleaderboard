@@ -38,8 +38,10 @@ class AppLeaderboard(Control):
 	# -------------------------------------
 	def on_startup(self, ac_version):
 		# -------------------------------------
-		# Initialize grid
+		# Initialize window
 		self.set_size(MAX_WIDTH, MAX_HEIGHT).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
+
+		# Initialize grid
 		self.grid = Grid(N_LABELS, len(COLUMN_WIDTHS), ROW_HEIGHT, COLUMN_WIDTHS, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET, app_id=self.app_id)
 
 		# Set column labels

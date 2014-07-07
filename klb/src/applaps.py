@@ -39,9 +39,10 @@ class AppLaps(Control):
 	# -------------------------------------
 	def on_startup(self, ac_version):
 		# -------------------------------------
+		# Initialize window
+		self.set_size(MAX_WIDTH_APP_LAPS, MAX_HEIGHT_APP_LAPS).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
+
 		# Initialize grid
-		TOP_OFFSET_APP_LAPS = ROW_HEIGHT + 5
-		self.set_size(MAX_WIDTH_APP_LAPS, MAX_HEIGHT_APP_LAPS + TOP_OFFSET_APP_LAPS).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
 		self.grid = Grid(N_LABELS_APP_LAPS, len(COLUMN_WIDTHS_APP_LAPS), ROW_HEIGHT, COLUMN_WIDTHS_APP_LAPS, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET + TOP_OFFSET_APP_LAPS, app_id=self.app_id)
 
 		# Set column labels
@@ -58,13 +59,29 @@ class AppLaps(Control):
 			for column_id, column in enumerate(COLUMN_LABELS_APP_LAPS):
 				row[column_id].set_bg_color(COLOR_BACKGROUND_HEADER).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
 
-		# Driver selection button
+		# Driver selection label
 		self.driver_selection_label = Label(text='Driver Name', app_id=self.app_id)
-		self.driver_selection_label.set_pos(WINDOW_BORDER, WINDOW_BORDER)
-		self.driver_selection_label.set_size(sum(COLUMN_WIDTHS_APP_LAPS), TOP_OFFSET_APP_LAPS)
+		self.driver_selection_label.set_pos(WINDOW_BORDER + LEFT_RIGHT_LABEL_WIDTH_APP_LAPS, WINDOW_BORDER)
+		self.driver_selection_label.set_size(sum(COLUMN_WIDTHS_APP_LAPS) - LEFT_RIGHT_LABEL_WIDTH_APP_LAPS * 2, TOP_OFFSET_APP_LAPS)
 		self.driver_selection_label.set_font_size(FONT_SIZE).align('center')
-		self.driver_selection_label.set_bg_color(RGB(48, 48, 48)).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
-		self.driver_selection_label.add_click_listener(driver_selection_button_on_clicked)
+		self.driver_selection_label.set_color(COLOR_FOREGROUND_HEADER_LABEL).set_bg_color(COLOR_BACKGROUND_HEADER_LABEL).set_bg_opacity(OPACITY_BACKGROUND_HEADER_LABEL)
+
+		# Driver selection left label
+		self.driver_selection_left_label = Label(text='<', app_id=self.app_id)
+		self.driver_selection_left_label.set_pos(WINDOW_BORDER, WINDOW_BORDER)
+		self.driver_selection_left_label.set_size(LEFT_RIGHT_LABEL_WIDTH_APP_LAPS, TOP_OFFSET_APP_LAPS)
+		self.driver_selection_left_label.set_font_size(FONT_SIZE).align('center')
+		self.driver_selection_left_label.set_color(COLOR_FOREGROUND_HEADER_LEFT_RIGHT_LABEL).set_bg_color(COLOR_BACKGROUND_HEADER_LEFT_RIGHT_LABEL).set_bg_opacity(OPACITY_BACKGROUND_HEADER_LEFT_RIGHT_LABEL)
+		self.driver_selection_left_label.add_click_listener(driver_selection_left_label_on_clicked)
+
+		# Driver selection right label
+		self.driver_selection_right_label = Label(text='>', app_id=self.app_id)
+		self.driver_selection_right_label.set_pos(WINDOW_BORDER + sum(COLUMN_WIDTHS_APP_LAPS) - LEFT_RIGHT_LABEL_WIDTH_APP_LAPS, WINDOW_BORDER)
+		self.driver_selection_right_label.set_size(LEFT_RIGHT_LABEL_WIDTH_APP_LAPS, TOP_OFFSET_APP_LAPS)
+		self.driver_selection_right_label.set_font_size(FONT_SIZE).align('center')
+		self.driver_selection_right_label.set_color(COLOR_FOREGROUND_HEADER_LEFT_RIGHT_LABEL).set_bg_color(COLOR_BACKGROUND_HEADER_LEFT_RIGHT_LABEL).set_bg_opacity(OPACITY_BACKGROUND_HEADER_LEFT_RIGHT_LABEL)
+		self.driver_selection_right_label.add_click_listener(driver_selection_right_label_on_clicked)
+
 		self.selected_driver = 0
 		self.driver_selection_label.set_text(ac.getDriverName(self.selected_driver))
 
@@ -157,7 +174,21 @@ class AppLaps(Control):
 		self.set_size(self.grid.width + WINDOW_BORDER + WINDOW_PIN_WIDTH, self.size.y)
 
 	# -------------------------------------
-	def driver_selection_button_on_clicked(self):
+	def driver_selection_left_label_on_clicked(self):
+		# -------------------------------------
+		if self.selected_driver is None:
+			car_id = 0
+		else:
+			index = app_data.cars.cars_list.index(self.selected_driver)
+			if index == app_data.cars.cars_id_min:
+				car_id = app_data.cars.cars_id_max
+			else:
+				car_id = app_data.cars.cars_list[index - 1]
+		self.selected_driver = car_id
+		self.driver_selection_label.set_text(app_data.cars.cars_dict[car_id]['driver_name'])
+
+	# -------------------------------------
+	def driver_selection_right_label_on_clicked(self):
 		# -------------------------------------
 		if self.selected_driver is None:
 			car_id = 0
@@ -179,9 +210,14 @@ def time_left_as_string():
 		return 'inf'
 
 # -------------------------------------
-def driver_selection_button_on_clicked(*args):
+def driver_selection_left_label_on_clicked(*args):
 	# -------------------------------------
-	app_laps.driver_selection_button_on_clicked()
+	app_laps.driver_selection_left_label_on_clicked()
+
+# -------------------------------------
+def driver_selection_right_label_on_clicked(*args):
+	# -------------------------------------
+	app_laps.driver_selection_right_label_on_clicked()
 
 # -------------------------------------
 # Main
