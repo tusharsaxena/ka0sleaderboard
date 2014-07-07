@@ -169,7 +169,6 @@ class AppLaps(Control):
 			self.grid.hide_row(i)
 		for i in range(HEADER_ROWS, DEFAULT_NUMBER_OF_ROWS + HEADER_ROWS):
 			self.grid.show_row(i)
-		TOP_OFFSET_APP_LAPS = 50
 		self.set_size(self.size.x, self.grid.height + GRID_TOP_OFFSET + TOP_OFFSET_APP_LAPS)
 		self.set_size(self.grid.width + WINDOW_BORDER + WINDOW_PIN_WIDTH, self.size.y)
 
