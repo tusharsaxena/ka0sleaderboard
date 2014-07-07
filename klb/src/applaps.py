@@ -17,7 +17,7 @@ import ac
 import time
 
 from .config import *
-from ..lib.widgets import Control, Grid, time_to_string
+from ..lib.widgets import Control, Grid, Label, time_to_string
 from .appdata import app_data
 from ..lib.sim_info import info
 from ..lib.utils import log
@@ -34,13 +34,15 @@ class AppLaps(Control):
 		self.app_id = ac.newApp(self.NAME)
 		super().__init__(self.app_id)
 		self.last_timestamp = 0
+		self.selected_driver = None
 
 	# -------------------------------------
 	def on_startup(self, ac_version):
 		# -------------------------------------
 		# Initialize grid
-		self.set_size(MAX_WIDTH_APP_LAPS, MAX_HEIGHT_APP_LAPS).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
-		self.grid = Grid(N_LABELS_APP_LAPS, len(COLUMN_WIDTHS_APP_LAPS), ROW_HEIGHT, COLUMN_WIDTHS_APP_LAPS, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET, app_id=self.app_id)
+		TOP_OFFSET_APP_LAPS = ROW_HEIGHT + 5
+		self.set_size(MAX_WIDTH_APP_LAPS, MAX_HEIGHT_APP_LAPS + TOP_OFFSET_APP_LAPS).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
+		self.grid = Grid(N_LABELS_APP_LAPS, len(COLUMN_WIDTHS_APP_LAPS), ROW_HEIGHT, COLUMN_WIDTHS_APP_LAPS, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET + TOP_OFFSET_APP_LAPS, app_id=self.app_id)
 
 		# Set column labels
 		self.grid.set_texts(*((0,) + COLUMN_LABELS_APP_LAPS))
@@ -55,6 +57,16 @@ class AppLaps(Control):
 		for row in self.grid.rows[:HEADER_ROWS_APP_LAPS]:
 			for column_id, column in enumerate(COLUMN_LABELS_APP_LAPS):
 				row[column_id].set_bg_color(COLOR_BACKGROUND_HEADER).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
+
+		# Driver selection button
+		self.driver_selection_label = Label(text='Driver Name', app_id=self.app_id)
+		self.driver_selection_label.set_pos(WINDOW_BORDER, WINDOW_BORDER)
+		self.driver_selection_label.set_size(sum(COLUMN_WIDTHS_APP_LAPS), TOP_OFFSET_APP_LAPS)
+		self.driver_selection_label.set_font_size(FONT_SIZE).align('center')
+		self.driver_selection_label.set_bg_color(RGB(48, 48, 48)).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
+		self.driver_selection_label.add_click_listener(driver_selection_button_on_clicked)
+		self.selected_driver = 0
+		self.driver_selection_label.set_text(ac.getDriverName(self.selected_driver))
 
 		# Update grid
 		self.update_grid_visibility()
@@ -73,8 +85,7 @@ class AppLaps(Control):
 		self.refresh_opacity()
 
 		for grid_row_id, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
-
-			car_id = 1
+			car_id = self.selected_driver
 			car_state = app_data.cars.car_states[car_id]
 			lap_num = car_state.completed_laps - grid_row_id + 1
 
@@ -141,8 +152,23 @@ class AppLaps(Control):
 			self.grid.hide_row(i)
 		for i in range(HEADER_ROWS, DEFAULT_NUMBER_OF_ROWS + HEADER_ROWS):
 			self.grid.show_row(i)
-		self.set_size(self.size.x, self.grid.height + GRID_TOP_OFFSET)
+		TOP_OFFSET_APP_LAPS = 50
+		self.set_size(self.size.x, self.grid.height + GRID_TOP_OFFSET + TOP_OFFSET_APP_LAPS)
 		self.set_size(self.grid.width + WINDOW_BORDER + WINDOW_PIN_WIDTH, self.size.y)
+
+	# -------------------------------------
+	def driver_selection_button_on_clicked(self):
+		# -------------------------------------
+		if self.selected_driver is None:
+			car_id = 0
+		else:
+			index = app_data.cars.cars_list.index(self.selected_driver)
+			if index == app_data.cars.cars_id_max:
+				car_id = app_data.cars.cars_id_min
+			else:
+				car_id = app_data.cars.cars_list[index + 1]
+		self.selected_driver = car_id
+		self.driver_selection_label.set_text(app_data.cars.cars_dict[car_id]['driver_name'])
 
 # -------------------------------------
 def time_left_as_string():
@@ -151,6 +177,11 @@ def time_left_as_string():
 		return time_to_string(int(info.graphics.sessionTimeLeft), include_ms=False)
 	except OverflowError:
 		return 'inf'
+
+# -------------------------------------
+def driver_selection_button_on_clicked(*args):
+	# -------------------------------------
+	app_laps.driver_selection_button_on_clicked()
 
 # -------------------------------------
 # Main
