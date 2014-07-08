@@ -72,15 +72,15 @@ COLOR_FOREGROUND_HEADER = RGB(255, 255, 255)
 COLOR_BACKGROUND_HEADER = RGB(255, 0, 0)
 OPACITY_BACKGROUND_HEADER = 0.2
 
-# Color settings for header label
-COLOR_FOREGROUND_HEADER_LABEL = RGB(255, 255, 255)
-COLOR_BACKGROUND_HEADER_LABEL = RGB(0, 0, 0)
-OPACITY_BACKGROUND_HEADER_LABEL = 0.2
+# Color settings for mode selection text
+COLOR_FOREGROUND_MODE_SELECTION_TEXT = RGB(255, 255, 255)
+COLOR_BACKGROUND_MODE_SELECTION_TEXT = RGB(0, 0, 0)
+OPACITY_BACKGROUND_MODE_SELECTION_TEXT = 0.2
 
-# Color settings for header left/right label
-COLOR_FOREGROUND_HEADER_LEFT_RIGHT_LABEL = RGB(255, 255, 255)
-COLOR_BACKGROUND_HEADER_LEFT_RIGHT_LABEL = RGB(127, 127, 127)
-OPACITY_BACKGROUND_HEADER_LEFT_RIGHT_LABEL = 0.2
+# Color settings for mode selection selector
+COLOR_FOREGROUND_MODE_SELECTION_SELECTOR = RGB(255, 255, 255)
+COLOR_BACKGROUND_MODE_SELECTION_SELECTOR = RGB(127, 127, 127)
+OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR = 0.2
 
 # Color settings for odd rows (1,3,5,7...)
 COLOR_FOREGROUND_ROW_1 = RGB(255, 255, 255)
@@ -286,6 +286,13 @@ N_LABELS = HEADER_ROWS + NUMBER_OF_ROWS
 GRID_TOP_OFFSET = WINDOW_TOP_OFFSET + WINDOW_BORDER * 2
 MAX_HEIGHT = GRID_TOP_OFFSET + ROW_HEIGHT * N_LABELS
 
+TOP_OFFSET = ROW_HEIGHT + 5
+LEFT_RIGHT_LABEL_WIDTH = round(LETTER_WIDTH * 3)
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
 COL_SETTINGS_LAPS = {
 	'COL_LAP_NUM': {
 		'label': '#',
@@ -307,42 +314,3 @@ COL_SETTINGS_LAPS = {
 # Defines which columns are shown and the order in which they are shown in the app window
 # Default
 COLUMN_LAYOUT_APP_LAPS = ['COL_LAP_NUM', 'COL_SPLIT', 'COL_LAP_TIME']
-
-# -------------------------------------
-# Derived Settings - App Laps
-# !!! DO NOT MODIFY THIS !!!
-# -------------------------------------
-HEADER_ROWS_APP_LAPS = 1
-COLUMN_LABELS_APP_LAPS = tuple()
-COLUMN_WIDTHS_APP_LAPS = tuple()
-COLUMN_ALIGNS_APP_LAPS = tuple()
-MAX_WIDTH_APP_LAPS = WINDOW_BORDER + WINDOW_PIN_WIDTH
-COLUMN_POSITIONS_APP_LAPS = dict()
-column_counter = 0
-
-for entry_id in COLUMN_LAYOUT_APP_LAPS:
-	entry = COL_SETTINGS_LAPS[entry_id]
-	if entry_id == 'COL_SPLIT':
-		for i in range(SPLIT_COUNT):
-			COLUMN_LABELS_APP_LAPS += (entry['label'] + str(i + 1),)
-			COLUMN_WIDTHS_APP_LAPS += (round(LETTER_WIDTH * entry['width']),)
-			COLUMN_ALIGNS_APP_LAPS += (entry['align'],)
-			COLUMN_POSITIONS_APP_LAPS[entry_id + '_' + str(i + 1)] = column_counter
-			MAX_WIDTH_APP_LAPS += (LETTER_WIDTH * entry['width'])
-			column_counter += 1
-	else:
-		COLUMN_LABELS_APP_LAPS += (entry['label'],)
-		COLUMN_WIDTHS_APP_LAPS += (round(LETTER_WIDTH * entry['width']),)
-		COLUMN_ALIGNS_APP_LAPS += (entry['align'],)
-		COLUMN_POSITIONS_APP_LAPS[entry_id] = column_counter
-		MAX_WIDTH_APP_LAPS += (LETTER_WIDTH * entry['width'])
-		column_counter += 1
-
-del column_counter
-
-N_LABELS_APP_LAPS = HEADER_ROWS_APP_LAPS + NUMBER_OF_ROWS_APP_LAPS
-GRID_TOP_OFFSET_APP_LAPS = WINDOW_TOP_OFFSET + WINDOW_BORDER * 2
-MAX_HEIGHT_APP_LAPS = GRID_TOP_OFFSET_APP_LAPS + ROW_HEIGHT * N_LABELS_APP_LAPS
-
-TOP_OFFSET_APP_LAPS = ROW_HEIGHT + 5
-LEFT_RIGHT_LABEL_WIDTH_APP_LAPS = round(LETTER_WIDTH * 3)
