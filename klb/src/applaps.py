@@ -165,9 +165,9 @@ class AppLaps(Control):
 	# -------------------------------------
 	def update_grid_visibility(self):
 		# -------------------------------------
-		for i in range(DEFAULT_NUMBER_OF_ROWS + HEADER_ROWS, len(self.grid.rows)):
+		for i in range(HEADER_ROWS_APP_LAPS + NUMBER_OF_ROWS_APP_LAPS, len(self.grid.rows)):
 			self.grid.hide_row(i)
-		for i in range(HEADER_ROWS, DEFAULT_NUMBER_OF_ROWS + HEADER_ROWS):
+		for i in range(HEADER_ROWS_APP_LAPS, HEADER_ROWS_APP_LAPS + NUMBER_OF_ROWS_APP_LAPS):
 			self.grid.show_row(i)
 		self.set_size(self.size.x, self.grid.height + GRID_TOP_OFFSET + TOP_OFFSET_APP_LAPS)
 		self.set_size(self.grid.width + WINDOW_BORDER + WINDOW_PIN_WIDTH, self.size.y)

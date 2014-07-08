@@ -92,8 +92,8 @@ class Cars(object):
 	# -------------------------------------
 	def on_update(self, dt, include_leader=True, limit=4):
 		# -------------------------------------
-		# TODO or len(self.car_states) != info.static.numCars:
-		# TODO retired car has last lap time 0?
+		# TODO: or len(self.car_states) != info.static.numCars:
+		# TODO: Retired car has last lap time 0?
 		if not self.car_states:
 			self._init_data()
 

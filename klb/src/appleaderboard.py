@@ -249,9 +249,9 @@ class AppLeaderboard(Control):
 	# -------------------------------------
 	def update_grid_visibility(self):
 		# -------------------------------------
-		for i in range(DEFAULT_NUMBER_OF_ROWS + HEADER_ROWS, len(self.grid.rows)):
+		for i in range(NUMBER_OF_ROWS + HEADER_ROWS, len(self.grid.rows)):
 			self.grid.hide_row(i)
-		for i in range(HEADER_ROWS, DEFAULT_NUMBER_OF_ROWS + HEADER_ROWS):
+		for i in range(HEADER_ROWS, HEADER_ROWS + NUMBER_OF_ROWS):
 			self.grid.show_row(i)
 		self.set_size(self.size.x, self.grid.height + GRID_TOP_OFFSET)
 		self.set_size(self.grid.width + WINDOW_BORDER + WINDOW_PIN_WIDTH, self.size.y)

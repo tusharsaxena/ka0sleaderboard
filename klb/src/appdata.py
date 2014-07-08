@@ -41,7 +41,7 @@ class AppData():
 			return
 		self.last_timestamp = current_timestamp
 
-		self.cars.on_update(dt, include_leader=True, limit=DEFAULT_NUMBER_OF_ROWS)
+		self.cars.on_update(dt, include_leader=True, limit=NUMBER_OF_ROWS)
 		self.visible_cars_deltas = self.cars.calc_deltas()
 		self.best_worst = self.cars.calc_best_worst()
 
