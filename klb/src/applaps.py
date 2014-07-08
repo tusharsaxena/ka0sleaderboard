@@ -45,20 +45,14 @@ class AppLaps(Control):
 	# -------------------------------------
 	def on_startup(self, ac_version):
 		# -------------------------------------
+		# Create window elements
 		self.create_window_elements()
-		return self.NAME
 
-	# -------------------------------------
-	def define_mode_selection_dictionary(self):
-		# -------------------------------------
-		for car_state in app_data.cars.car_states:
-			self.mode_selection_dict[car_state.car_id] = {'car_name': car_state.car_name, 'driver_name': car_state.driver_name}
-			self.mode_selection_list.append(car_state.car_id)
-			if self.mode_selection_id_min is None or car_state.car_id < self.mode_selection_id_min:
-				self.mode_selection_id_min = car_state.car_id
-			if self.mode_selection_id_max is None or car_state.car_id > self.mode_selection_id_max:
-				self.mode_selection_id_max = car_state.car_id
-		self.mode_selection_list = sorted(self.mode_selection_list)
+		# Initialize mode selection
+		self.mode_selection_id_current = 0 # Initially set to car #0 - i.e. YOU
+		self.mode_selection_label.set_text(ac.getDriverName(self.mode_selection_id_current))
+
+		return self.NAME
 
 	# -------------------------------------
 	def define_window_elements_parameters(self):
@@ -146,12 +140,20 @@ class AppLaps(Control):
 		self.mode_selection_right_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_SELECTOR).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_SELECTOR).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR)
 		self.mode_selection_right_label.add_click_listener(mode_selection_right_label_on_clicked)
 
-		# Initialize mode selection
-		self.mode_selection_id_current = 0 # Initially set to car #0 - i.e. YOU
-		self.mode_selection_label.set_text(ac.getDriverName(self.mode_selection_id_current))
-
 		# Update grid
 		self.update_grid_visibility()
+
+	# -------------------------------------
+	def init_mode_selection_dictionary(self):
+		# -------------------------------------
+		for car_state in app_data.cars.car_states:
+			self.mode_selection_dict[car_state.car_id] = {'car_name': car_state.car_name, 'driver_name': car_state.driver_name}
+			self.mode_selection_list.append(car_state.car_id)
+			if self.mode_selection_id_min is None or car_state.car_id < self.mode_selection_id_min:
+				self.mode_selection_id_min = car_state.car_id
+			if self.mode_selection_id_max is None or car_state.car_id > self.mode_selection_id_max:
+				self.mode_selection_id_max = car_state.car_id
+		self.mode_selection_list = sorted(self.mode_selection_list)
 
 	# -------------------------------------
 	def on_update(self, dt):
@@ -239,35 +241,35 @@ class AppLaps(Control):
 	def mode_selection_left_label_on_clicked(self):
 		# -------------------------------------
 		if self.mode_selection_id_min is None:
-			self.define_mode_selection_dictionary()
+			self.init_mode_selection_dictionary()
 
 		if self.mode_selection_id_current is None:
-			car_id = 0
+			selected_mode = 0
 		else:
 			index = self.mode_selection_list.index(self.mode_selection_id_current)
 			if index == self.mode_selection_id_min:
-				car_id = self.mode_selection_id_max
+				selected_mode = self.mode_selection_id_max
 			else:
-				car_id = self.mode_selection_list[index - 1]
-		self.mode_selection_id_current = car_id
-		self.mode_selection_label.set_text(self.mode_selection_dict[car_id]['driver_name'])
+				selected_mode = self.mode_selection_list[index - 1]
+		self.mode_selection_id_current = selected_mode
+		self.mode_selection_label.set_text(self.mode_selection_dict[selected_mode]['driver_name'])
 
 	# -------------------------------------
 	def mode_selection_right_label_on_clicked(self):
 		# -------------------------------------
 		if self.mode_selection_id_min is None:
-			self.define_mode_selection_dictionary()
+			self.init_mode_selection_dictionary()
 
 		if self.mode_selection_id_current is None:
-			car_id = 0
+			selected_mode = 0
 		else:
 			index = self.mode_selection_list.index(self.mode_selection_id_current)
 			if index == self.mode_selection_id_max:
-				car_id = self.mode_selection_id_min
+				selected_mode = self.mode_selection_id_min
 			else:
-				car_id = self.mode_selection_list[index + 1]
-		self.mode_selection_id_current = car_id
-		self.mode_selection_label.set_text(self.mode_selection_dict[car_id]['driver_name'])
+				selected_mode = self.mode_selection_list[index + 1]
+		self.mode_selection_id_current = selected_mode
+		self.mode_selection_label.set_text(self.mode_selection_dict[selected_mode]['driver_name'])
 
 # -------------------------------------
 def time_left_as_string():

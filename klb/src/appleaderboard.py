@@ -9,6 +9,10 @@
 #             : Original code by Rombik
 # -----------------------------------------------------------------------------
 
+# TODO : By default add all columns to grid
+# TODO : Selectively show/hide columns based on grid visibility
+# TODO : Change on_update() to work with only visible cells of grid
+
 # -------------------------------------
 # Imports
 # -------------------------------------
@@ -33,12 +37,25 @@ class AppLeaderboard(Control):
 		# -------------------------------------
 		self.app_id = ac.newApp(self.NAME)
 		super().__init__(self.app_id)
+
 		self.last_timestamp = 0
+
+		self.mode_selection_dict = dict()
+		self.mode_selection_list = list()
+		self.mode_selection_id_min = None
+		self.mode_selection_id_max = None
+		self.mode_selection_id_current = None
 
 	# -------------------------------------
 	def on_startup(self, ac_version):
 		# -------------------------------------
+		# Create window elements
 		self.create_window_elements()
+
+		# Initialize mode selection
+		self.mode_selection_id_current = 0 # Initially set to mode #0 - i.e. Default
+		self.mode_selection_label.set_text(COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['name'])
+
 		return self.NAME
 
 	# -------------------------------------
@@ -127,12 +144,20 @@ class AppLeaderboard(Control):
 		self.mode_selection_right_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_SELECTOR).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_SELECTOR).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR)
 		self.mode_selection_right_label.add_click_listener(mode_selection_right_label_on_clicked)
 
-		# Initialize mode selection
-		self.selected_driver = 0
-		self.mode_selection_label.set_text("Default Layout")
-
 		# Update grid
 		self.update_grid_visibility()
+
+	# -------------------------------------
+	def init_mode_selection_dictionary(self):
+		# -------------------------------------
+		for k, v in COLUMN_LAYOUT_TEMPLATES_LEADERBOARD.items():
+			self.mode_selection_dict[k] = {'name': v['name'], 'layout': v['layout']}
+			self.mode_selection_list.append(k)
+			if self.mode_selection_id_min is None or k < self.mode_selection_id_min:
+				self.mode_selection_id_min = k
+			if self.mode_selection_id_max is None or k > self.mode_selection_id_max:
+				self.mode_selection_id_max = k
+		self.mode_selection_list = sorted(self.mode_selection_list)
 
 	# -------------------------------------
 	def on_update(self, dt):
@@ -330,39 +355,63 @@ class AppLeaderboard(Control):
 		self.set_size(self.size.x, self.grid.height + self.grid_top_offset + self.mode_selection_top_offset)
 		self.set_size(self.grid.width + WINDOW_BORDER + WINDOW_PIN_WIDTH, self.size.y)
 
+		"""
+        for i in range(self.pos_count_label.current_value + self.HEADER_ROWS, len(self.grid.rows)):
+            self.grid.hide_row(i)
+        for i in range(self.HEADER_ROWS, self.pos_count_label.current_value + self.HEADER_ROWS):
+            self.grid.show_row(i)
+        self.set_size(self.size.x, self.grid.height + self.grid_top_offset)
+
+        for i in range(self.columns_label.current_value, len(self.grid.rows[0])):
+            self.grid.hide_column(i)
+        for i in range(self.COL_DELTA, self.columns_label.current_value):
+            self.grid.show_column(i)
+        self.set_size(self.grid.width + BORDER + PIN_WIDTH, self.size.y)
+		"""
+
 	# -------------------------------------
 	def mode_selection_left_label_on_clicked(self):
 		# -------------------------------------
-		"""
-		if self.selected_driver is None:
-			car_id = 0
+		if self.mode_selection_id_min is None:
+			self.init_mode_selection_dictionary()
+
+		if self.mode_selection_id_current is None:
+			selected_mode = 0
 		else:
-			index = app_data.cars.cars_list.index(self.selected_driver)
-			if index == app_data.cars.cars_id_min:
-				car_id = app_data.cars.cars_id_max
+			index = self.mode_selection_list.index(self.mode_selection_id_current)
+			if index == self.mode_selection_id_min:
+				selected_mode = self.mode_selection_id_max
 			else:
-				car_id = app_data.cars.cars_list[index - 1]
-		self.selected_driver = car_id
-		self.mode_selection_label.set_text(app_data.cars.cars_dict[car_id]['driver_name'])
-		"""
-		log('app_leaderboard.mode_selection_left_label_on_clicked()')
+				selected_mode = self.mode_selection_list[index - 1]
+
+		self.mode_selection_id_current = selected_mode
+		self.mode_selection_label.set_text(self.mode_selection_dict[selected_mode]['name'])
+
+	#global COLUMN_LAYOUT_LEADERBOARD
+	#COLUMN_LAYOUT_LEADERBOARD = COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['layout']
+	#self.create_window_elements()
 
 	# -------------------------------------
 	def mode_selection_right_label_on_clicked(self):
 		# -------------------------------------
-		"""
-		if self.selected_driver is None:
-			car_id = 0
+		if self.mode_selection_id_min is None:
+			self.init_mode_selection_dictionary()
+
+		if self.mode_selection_id_current is None:
+			selected_mode = 0
 		else:
-			index = app_data.cars.cars_list.index(self.selected_driver)
-			if index == app_data.cars.cars_id_max:
-				car_id = app_data.cars.cars_id_min
+			index = self.mode_selection_list.index(self.mode_selection_id_current)
+			if index == self.mode_selection_id_max:
+				selected_mode = self.mode_selection_id_min
 			else:
-				car_id = app_data.cars.cars_list[index + 1]
-		self.selected_driver = car_id
-		self.mode_selection_label.set_text(app_data.cars.cars_dict[car_id]['driver_name'])
-		"""
-		log('app_leaderboard.mode_selection_right_label_on_clicked()')
+				selected_mode = self.mode_selection_list[index + 1]
+
+		self.mode_selection_id_current = selected_mode
+		self.mode_selection_label.set_text(self.mode_selection_dict[selected_mode]['name'])
+
+	#global COLUMN_LAYOUT_LEADERBOARD
+	#COLUMN_LAYOUT_LEADERBOARD = COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['layout']
+	#self.create_window_elements()
 
 # -------------------------------------
 def time_left_as_string():

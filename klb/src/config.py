@@ -241,18 +241,25 @@ COL_SETTINGS_LEADERBOARD = {
 }
 
 # Defines which columns are shown and the order in which they are shown in the app window
-# Default
-COLUMN_LAYOUT_LEADERBOARD = ['COL_POSITION', 'COL_NAME', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
-# Full
-#COLUMN_LAYOUT_LEADERBOARD = ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DISTANCE_LAP', 'COL_COMPLETION_RACE', 'COL_DISTANCE_RACE', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_TIME_PREV', 'COL_DIFF_TIME_YOU', 'COL_DIFF_DISTANCE_LEAD', 'COL_DIFF_DISTANCE_PREV', 'COL_DIFF_DISTANCE_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
-# Minimal
-#COLUMN_LAYOUT_LEADERBOARD = ['COL_POSITION', 'COL_NAME', 'COL_DIFF_TIME_LEAD']
-# Drag Race
-#COLUMN_LAYOUT_LEADERBOARD = ['COL_POSITION', 'COL_NAME', 'COL_CURR_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+COLUMN_LAYOUT_TEMPLATES_LEADERBOARD = {
+	0: {
+		'name': 'Default Layout',
+		'layout': ['COL_POSITION', 'COL_NAME', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
+	},
+	1: {
+		'name': 'Full Layout',
+		'layout': ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DISTANCE_LAP', 'COL_COMPLETION_RACE', 'COL_DISTANCE_RACE', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_TIME_PREV', 'COL_DIFF_TIME_YOU', 'COL_DIFF_DISTANCE_LEAD', 'COL_DIFF_DISTANCE_PREV', 'COL_DIFF_DISTANCE_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
+	},
+	2: {
+		'name': 'Minimal Layout',
+		'layout': ['COL_POSITION', 'COL_NAME', 'COL_DIFF_TIME_LEAD']
+	},
+	3: {
+		'name': 'Drag Race Layout',
+		'layout': ['COL_POSITION', 'COL_NAME', 'COL_CURR_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
+	}
+}
+COLUMN_LAYOUT_LEADERBOARD = COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[0]['layout']
 
 # ------ Column Settings (Laps) -------
 # Defines the available columns
@@ -283,5 +290,10 @@ COL_SETTINGS_LAPS = {
 }
 
 # Defines which columns are shown and the order in which they are shown in the app window
-# Default
-COLUMN_LAYOUT_APP_LAPS = ['COL_LAP_NUM', 'COL_SPLIT', 'COL_LAP_TIME']
+COLUMN_LAYOUT_TEMPLATES_LAPS = {
+	0: {
+		'name': 'Default',
+		'layout': ['COL_LAP_NUM', 'COL_SPLIT', 'COL_LAP_TIME']
+	}
+}
+COLUMN_LAYOUT_APP_LAPS = COLUMN_LAYOUT_TEMPLATES_LAPS[0]['layout']
