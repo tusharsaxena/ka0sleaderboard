@@ -16,11 +16,11 @@
 import ac
 import time
 
-from .config import *
-from ..lib.widgets import Control, Grid, Label, time_to_string
 from .appdata import app_data
+from .config import *
 from ..lib.sim_info import info
 from ..lib.utils import log
+from ..lib.widgets import Control, Grid, Label, time_to_string
 
 # -------------------------------------
 class AppLaps(Control):
@@ -146,13 +146,13 @@ class AppLaps(Control):
 
 		self.refresh_opacity()
 
-		for grid_row_id, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
+		for grid_row_id, cols in enumerate(self.grid.rows[self.grid_header_rows:]):
 			car_id = self.selected_driver
 			car_state = app_data.cars.car_states[car_id]
 			lap_num = car_state.completed_laps - grid_row_id + 1
 
 			if grid_row_id >= car_state.completed_laps + 1:
-				self.grid.clear_row(grid_row_id + HEADER_ROWS)
+				self.grid.clear_row(grid_row_id + self.grid_header_rows)
 				continue
 
 			if grid_row_id % 2 == 0:

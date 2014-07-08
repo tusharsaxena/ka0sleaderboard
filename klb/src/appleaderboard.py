@@ -20,7 +20,7 @@ from .appdata import app_data
 from .config import *
 from ..lib.sim_info import info
 from ..lib.utils import log
-from ..lib.widgets import Control, Grid, time_to_string
+from ..lib.widgets import Control, Grid, Label, time_to_string
 
 # -------------------------------------
 class AppLeaderboard(Control):
@@ -38,30 +38,101 @@ class AppLeaderboard(Control):
 	# -------------------------------------
 	def on_startup(self, ac_version):
 		# -------------------------------------
+		self.create_window_elements()
+		return self.NAME
+
+	# -------------------------------------
+	def define_window_elements_parameters(self):
+		# -------------------------------------
+		self.window_max_width = WINDOW_BORDER + WINDOW_PIN_WIDTH
+		self.grid_column_labels = tuple()
+		self.grid_column_widths = tuple()
+		self.grid_column_aligns = tuple()
+		self.grid_column_positions = dict()
+		column_counter = 0
+
+		for entry_id in COLUMN_LAYOUT_LEADERBOARD:
+			entry = COL_SETTINGS_LEADERBOARD[entry_id]
+			if entry_id == 'COL_SPLIT':
+				for i in range(SPLIT_COUNT):
+					self.grid_column_labels += (entry['label'] + str(i + 1),)
+					self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
+					self.grid_column_aligns += (entry['align'],)
+					self.grid_column_positions[entry_id + '_' + str(i + 1)] = column_counter
+					self.window_max_width += (LETTER_WIDTH * entry['width'])
+					column_counter += 1
+			else:
+				self.grid_column_labels += (entry['label'],)
+				self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
+				self.grid_column_aligns += (entry['align'],)
+				self.grid_column_positions[entry_id] = column_counter
+				self.window_max_width += (LETTER_WIDTH * entry['width'])
+				column_counter += 1
+
+		del column_counter
+
+		self.grid_header_rows = 1
+		self.grid_num_rows = self.grid_header_rows + NUMBER_OF_ROWS
+		self.grid_top_offset = WINDOW_TOP_OFFSET + WINDOW_BORDER * 2
+		self.grid_max_height = self.grid_top_offset + ROW_HEIGHT * self.grid_num_rows
+
+		self.mode_selection_top_offset = ROW_HEIGHT + 5
+		self.mode_selection_label_width = round(LETTER_WIDTH * 3)
+
+	# -------------------------------------
+	def create_window_elements(self):
+		# -------------------------------------
+		self.define_window_elements_parameters()
+
 		# Initialize window
-		self.set_size(MAX_WIDTH, MAX_HEIGHT).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
+		self.set_size(self.window_max_width, self.grid_max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
 
 		# Initialize grid
-		self.grid = Grid(N_LABELS, len(COLUMN_WIDTHS), ROW_HEIGHT, COLUMN_WIDTHS, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET, app_id=self.app_id)
+		self.grid = Grid(self.grid_num_rows, len(self.grid_column_widths), ROW_HEIGHT, self.grid_column_widths, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET + self.mode_selection_top_offset, app_id=self.app_id)
 
 		# Set column labels
-		self.grid.set_texts(*((0,) + COLUMN_LABELS))
+		self.grid.set_texts(*((0,) + self.grid_column_labels))
 
 		# Set alignment for every column
 		for row in self.grid.rows:
-			for column_id, column in enumerate(COLUMN_LABELS):
-				alignment = COLUMN_ALIGNS[column_id]
+			for column_id, column in enumerate(self.grid_column_labels):
+				alignment = self.grid_column_aligns[column_id]
 				row[column_id].align(alignment)
 
 		# Set header color
-		for row in self.grid.rows[:HEADER_ROWS]:
-			for column_id, column in enumerate(COLUMN_LABELS):
+		for row in self.grid.rows[:self.grid_header_rows]:
+			for column_id, column in enumerate(self.grid_column_labels):
 				row[column_id].set_bg_color(COLOR_BACKGROUND_HEADER).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
+
+		# Mode selection text
+		self.mode_selection_label = Label(text='Layout', app_id=self.app_id)
+		self.mode_selection_label.set_pos(WINDOW_BORDER + self.mode_selection_label_width, WINDOW_BORDER)
+		self.mode_selection_label.set_size(sum(self.grid_column_widths) - self.mode_selection_label_width * 2, self.mode_selection_top_offset)
+		self.mode_selection_label.set_font_size(FONT_SIZE).align('center')
+		self.mode_selection_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_TEXT).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_TEXT).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_TEXT)
+
+		# Mode selection selector left
+		self.mode_selection_left_label = Label(text='<', app_id=self.app_id)
+		self.mode_selection_left_label.set_pos(WINDOW_BORDER, WINDOW_BORDER)
+		self.mode_selection_left_label.set_size(self.mode_selection_label_width, self.mode_selection_top_offset)
+		self.mode_selection_left_label.set_font_size(FONT_SIZE).align('center')
+		self.mode_selection_left_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_SELECTOR).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_SELECTOR).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR)
+		self.mode_selection_left_label.add_click_listener(mode_selection_left_label_on_clicked)
+
+		# Mode selection selector right
+		self.mode_selection_right_label = Label(text='>', app_id=self.app_id)
+		self.mode_selection_right_label.set_pos(WINDOW_BORDER + sum(self.grid_column_widths) - self.mode_selection_label_width, WINDOW_BORDER)
+		self.mode_selection_right_label.set_size(self.mode_selection_label_width, self.mode_selection_top_offset)
+		self.mode_selection_right_label.set_font_size(FONT_SIZE).align('center')
+		self.mode_selection_right_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_SELECTOR).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_SELECTOR).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR)
+		self.mode_selection_right_label.add_click_listener(mode_selection_right_label_on_clicked)
+
+		# Initialize mode selection
+		self.selected_driver = 0
+		self.mode_selection_label.set_text("Default Layout")
 
 		# Update grid
 		self.update_grid_visibility()
-
-		return self.NAME
 
 	# -------------------------------------
 	def on_update(self, dt):
@@ -74,10 +145,10 @@ class AppLeaderboard(Control):
 
 		self.refresh_opacity()
 
-		for grid_row_id, cols in enumerate(self.grid.rows[HEADER_ROWS:]):
+		for grid_row_id, cols in enumerate(self.grid.rows[self.grid_header_rows:]):
 
 			if grid_row_id >= len(app_data.cars.visible_grid):
-				self.grid.clear_row(grid_row_id + HEADER_ROWS)
+				self.grid.clear_row(grid_row_id + self.grid_header_rows)
 				continue
 
 			(grid_pos, car_id) = app_data.cars.visible_grid[grid_row_id]
@@ -103,138 +174,141 @@ class AppLeaderboard(Control):
 
 			# Set label texts
 			# --- COL_POSITION ---
-			if 'COL_POSITION' in COLUMN_POSITIONS:
+			if 'COL_POSITION' in self.grid_column_positions:
 				formatted_string = '%-2d' % (grid_pos + 1)
-				cols[COLUMN_POSITIONS['COL_POSITION']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_POSITION']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_NAME ---
-			if 'COL_NAME' in COLUMN_POSITIONS:
+			if 'COL_NAME' in self.grid_column_positions:
 				trimmed_column = self.trim_column('COL_NAME', car_state.driver_name, 2)
-				cols[COLUMN_POSITIONS['COL_NAME']].set_text(trimmed_column).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_NAME']].set_text(trimmed_column).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_CAR ---
-			if 'COL_CAR' in COLUMN_POSITIONS:
+			if 'COL_CAR' in self.grid_column_positions:
 				trimmed_column = self.trim_column('COL_CAR', car_state.car_name)
-				cols[COLUMN_POSITIONS['COL_CAR']].set_text(trimmed_column).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_CAR']].set_text(trimmed_column).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_LAPS ---
-			if 'COL_LAPS' in COLUMN_POSITIONS:
+			if 'COL_LAPS' in self.grid_column_positions:
 				formatted_string = '%d/%d' % (car_state.completed_laps, car_state.number_of_laps)
-				cols[COLUMN_POSITIONS['COL_LAPS']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_LAPS']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_COMPLETION_LAP ---
-			if 'COL_COMPLETION_LAP' in COLUMN_POSITIONS:
+			if 'COL_COMPLETION_LAP' in self.grid_column_positions:
 				formatted_string = '%.2f%%' % (car_state.completion_lap)
-				cols[COLUMN_POSITIONS['COL_COMPLETION_LAP']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_COMPLETION_LAP']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_COMPLETION_RACE ---
-			if 'COL_COMPLETION_RACE' in COLUMN_POSITIONS:
+			if 'COL_COMPLETION_RACE' in self.grid_column_positions:
 				formatted_string = '%.2f%%' % (car_state.completion_race)
-				cols[COLUMN_POSITIONS['COL_COMPLETION_RACE']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_COMPLETION_RACE']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_DISTANCE_LAP ---
-			if 'COL_DISTANCE_LAP' in COLUMN_POSITIONS:
+			if 'COL_DISTANCE_LAP' in self.grid_column_positions:
 				if SPEED_UNIT == SPEED_UNIT_KMH:
 					formatted_string = '%.3f %s' % (car_state.distance_lap_km, SPEED_UNIT['distance_suffix_large'])
 				elif SPEED_UNIT == SPEED_UNIT_MPH:
 					formatted_string = '%.2f %s' % (car_state.distance_lap_mi, SPEED_UNIT['distance_suffix_large'])
-				cols[COLUMN_POSITIONS['COL_DISTANCE_LAP']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_DISTANCE_LAP']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_DISTANCE_RACE ---
-			if 'COL_DISTANCE_RACE' in COLUMN_POSITIONS:
+			if 'COL_DISTANCE_RACE' in self.grid_column_positions:
 				if SPEED_UNIT == SPEED_UNIT_KMH:
 					formatted_string = '%.3f %s' % (car_state.distance_race_km, SPEED_UNIT['distance_suffix_large'])
 				elif SPEED_UNIT == SPEED_UNIT_MPH:
 					formatted_string = '%.2f %s' % (car_state.distance_race_mi, SPEED_UNIT['distance_suffix_large'])
-				cols[COLUMN_POSITIONS['COL_DISTANCE_RACE']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_DISTANCE_RACE']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_DIFF_TIME_LEAD ---
-			if 'COL_DIFF_TIME_LEAD' in COLUMN_POSITIONS:
+			if 'COL_DIFF_TIME_LEAD' in self.grid_column_positions:
 				sign_time_lead = '+' if car_delta.delta_time_lead is not None and car_delta.delta_time_lead >= 0 else '-'
 				delta_time_lead = '%s%.3fs' % (sign_time_lead, abs(car_delta.delta_time_lead)) if car_delta.delta_time_lead is not None else '+0.000'
-				cols[COLUMN_POSITIONS['COL_DIFF_TIME_LEAD']].set_text(delta_time_lead).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_DIFF_TIME_LEAD']].set_text(delta_time_lead).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_DIFF_TIME_PREV ---
-			if 'COL_DIFF_TIME_PREV' in COLUMN_POSITIONS:
+			if 'COL_DIFF_TIME_PREV' in self.grid_column_positions:
 				sign_time_prev = '+' if car_delta.delta_time_prev is not None and car_delta.delta_time_prev >= 0 else '-'
 				delta_time_prev = '%s%.3fs' % (sign_time_prev, abs(car_delta.delta_time_prev)) if car_delta.delta_time_prev is not None else '+0.000'
-				cols[COLUMN_POSITIONS['COL_DIFF_TIME_PREV']].set_text(delta_time_prev).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_DIFF_TIME_PREV']].set_text(delta_time_prev).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_DIFF_TIME_YOU ---
-			if 'COL_DIFF_TIME_YOU' in COLUMN_POSITIONS:
+			if 'COL_DIFF_TIME_YOU' in self.grid_column_positions:
 				sign_time_you = '+' if car_delta.delta_time_you is not None and car_delta.delta_time_you >= 0 else '-'
 				delta_time_you = '%s%.3fs' % (sign_time_you, abs(car_delta.delta_time_you)) if car_delta.delta_time_you is not None else '+0.000'
-				cols[COLUMN_POSITIONS['COL_DIFF_TIME_YOU']].set_text(delta_time_you).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_DIFF_TIME_YOU']].set_text(delta_time_you).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_DIFF_DISTANCE_LEAD ---
-			if 'COL_DIFF_DISTANCE_LEAD' in COLUMN_POSITIONS:
+			if 'COL_DIFF_DISTANCE_LEAD' in self.grid_column_positions:
+				sign_distance_lead = '+' if car_delta.delta_distance_lead_km is not None and car_delta.delta_distance_lead_km >= 0 else '-'
 				if SPEED_UNIT == SPEED_UNIT_KMH:
-					sign_distance_lead = '+' if car_delta.delta_distance_lead_km is not None and car_delta.delta_distance_lead_km >= 0 else '-'
 					delta_distance_lead = '%s%.3f %s' % (sign_distance_lead, abs(car_delta.delta_distance_lead_km), SPEED_UNIT['distance_suffix_large']) if car_delta.delta_distance_lead_km is not None else '+0.000'
 				elif SPEED_UNIT == SPEED_UNIT_MPH:
-					sign_distance_lead = '+' if car_delta.delta_distance_lead_mi is not None and car_delta.delta_distance_lead_mi >= 0 else '-'
 					delta_distance_lead = '%s%.3f %s' % (sign_distance_lead, abs(car_delta.delta_distance_lead_mi), SPEED_UNIT['distance_suffix_large']) if car_delta.delta_distance_lead_mi is not None else '+0.000'
-				cols[COLUMN_POSITIONS['COL_DIFF_DISTANCE_LEAD']].set_text(delta_distance_lead).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				else:
+					delta_distance_lead = '+0.000'
+				cols[self.grid_column_positions['COL_DIFF_DISTANCE_LEAD']].set_text(delta_distance_lead).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_DIFF_DISTANCE_PREV ---
-			if 'COL_DIFF_DISTANCE_PREV' in COLUMN_POSITIONS:
+			if 'COL_DIFF_DISTANCE_PREV' in self.grid_column_positions:
+				sign_distance_prev = '+' if car_delta.delta_distance_prev_km is not None and car_delta.delta_distance_prev_km >= 0 else '-'
 				if SPEED_UNIT == SPEED_UNIT_KMH:
-					sign_distance_prev = '+' if car_delta.delta_distance_prev_km is not None and car_delta.delta_distance_prev_km >= 0 else '-'
 					delta_distance_prev = '%s%.3f %s' % (sign_distance_prev, abs(car_delta.delta_distance_prev_km), SPEED_UNIT['distance_suffix_large']) if car_delta.delta_distance_prev_km is not None else '+0.000'
 				elif SPEED_UNIT == SPEED_UNIT_MPH:
-					sign_distance_prev = '+' if car_delta.delta_distance_prev_mi is not None and car_delta.delta_distance_prev_mi >= 0 else '-'
 					delta_distance_prev = '%s%.3f %s' % (sign_distance_prev, abs(car_delta.delta_distance_prev_mi), SPEED_UNIT['distance_suffix_large']) if car_delta.delta_distance_prev_mi is not None else '+0.000'
-				cols[COLUMN_POSITIONS['COL_DIFF_DISTANCE_PREV']].set_text(delta_distance_prev).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				else:
+					delta_distance_prev = '+0.000'
+				cols[self.grid_column_positions['COL_DIFF_DISTANCE_PREV']].set_text(delta_distance_prev).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_DIFF_DISTANCE_YOU ---
-			if 'COL_DIFF_DISTANCE_YOU' in COLUMN_POSITIONS:
+			if 'COL_DIFF_DISTANCE_YOU' in self.grid_column_positions:
+				sign_distance_you = '+' if car_delta.delta_distance_you_km is not None and car_delta.delta_distance_you_km >= 0 else '-'
 				if SPEED_UNIT == SPEED_UNIT_KMH:
-					sign_distance_you = '+' if car_delta.delta_distance_you_km is not None and car_delta.delta_distance_you_km >= 0 else '-'
 					delta_distance_you = '%s%.3f %s' % (sign_distance_you, abs(car_delta.delta_distance_you_km), SPEED_UNIT['distance_suffix_large']) if car_delta.delta_distance_you_km is not None else '+0.000'
 				elif SPEED_UNIT == SPEED_UNIT_MPH:
-					sign_distance_you = '+' if car_delta.delta_distance_you_mi is not None and car_delta.delta_distance_you_mi >= 0 else '-'
 					delta_distance_you = '%s%.3f %s' % (sign_distance_you, abs(car_delta.delta_distance_you_mi), SPEED_UNIT['distance_suffix_large']) if car_delta.delta_distance_you_mi is not None else '+0.000'
-				cols[COLUMN_POSITIONS['COL_DIFF_DISTANCE_YOU']].set_text(delta_distance_you).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				else:
+					delta_distance_you = '+0.000'
+				cols[self.grid_column_positions['COL_DIFF_DISTANCE_YOU']].set_text(delta_distance_you).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_SPLIT ---
 			for split_index in range(SPLIT_COUNT):
-				if 'COL_SPLIT_%d' % (split_index + 1) in COLUMN_POSITIONS:
+				if 'COL_SPLIT_%d' % (split_index + 1) in self.grid_column_positions:
 					formatted_string = '%.3f' % (car_state.live_splits[split_index] / 1000)
-					cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+					cols[self.grid_column_positions['COL_SPLIT_%d' % (split_index + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 					if ENABLE_BEST_WORST_COLOR:
 						if app_data.best_worst['splits']['best'][split_index]['car_id'] == car_id:
-							self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]], COLOR_BEST)
+							self.update_column_best_worst(cols[self.grid_column_positions['COL_SPLIT_%d' % (split_index + 1)]], COLOR_BEST)
 						elif app_data.best_worst['splits']['worst'][split_index]['car_id'] == car_id:
-							self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPLIT_%d' % (split_index + 1)]], COLOR_WORST)
+							self.update_column_best_worst(cols[self.grid_column_positions['COL_SPLIT_%d' % (split_index + 1)]], COLOR_WORST)
 			# --- COL_CURR_LAP ---
-			if 'COL_CURR_LAP' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_CURR_LAP']].set_text(time_to_string(car_state.current_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+			if 'COL_CURR_LAP' in self.grid_column_positions:
+				cols[self.grid_column_positions['COL_CURR_LAP']].set_text(time_to_string(car_state.current_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_LAST_LAP ---
-			if 'COL_LAST_LAP' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_LAST_LAP']].set_text(time_to_string(car_state.last_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+			if 'COL_LAST_LAP' in self.grid_column_positions:
+				cols[self.grid_column_positions['COL_LAST_LAP']].set_text(time_to_string(car_state.last_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 				if ENABLE_BEST_WORST_COLOR:
 					if app_data.best_worst['last_lap']['best']['car_id'] == car_id:
-						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_LAST_LAP']], COLOR_BEST)
+						self.update_column_best_worst(cols[self.grid_column_positions['COL_LAST_LAP']], COLOR_BEST)
 					elif app_data.best_worst['last_lap']['worst']['car_id'] == car_id:
-						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_LAST_LAP']], COLOR_WORST)
+						self.update_column_best_worst(cols[self.grid_column_positions['COL_LAST_LAP']], COLOR_WORST)
 			# --- COL_BEST_LAP ---
-			if 'COL_BEST_LAP' in COLUMN_POSITIONS:
-				cols[COLUMN_POSITIONS['COL_BEST_LAP']].set_text(time_to_string(car_state.best_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+			if 'COL_BEST_LAP' in self.grid_column_positions:
+				cols[self.grid_column_positions['COL_BEST_LAP']].set_text(time_to_string(car_state.best_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 				if ENABLE_BEST_WORST_COLOR:
 					if app_data.best_worst['best_lap']['best']['car_id'] == car_id:
-						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_BEST_LAP']], COLOR_BEST)
+						self.update_column_best_worst(cols[self.grid_column_positions['COL_BEST_LAP']], COLOR_BEST)
 					elif app_data.best_worst['best_lap']['worst']['car_id'] == car_id:
-						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_BEST_LAP']], COLOR_WORST)
+						self.update_column_best_worst(cols[self.grid_column_positions['COL_BEST_LAP']], COLOR_WORST)
 			# --- COL_SPEED_CURRENT ---
-			if 'COL_SPEED_CURRENT' in COLUMN_POSITIONS:
+			if 'COL_SPEED_CURRENT' in self.grid_column_positions:
 				if SPEED_UNIT == SPEED_UNIT_KMH:
 					formatted_string = '%d %s' % (car_state.speed_kmh_current, SPEED_UNIT['speed_suffix'])
 				elif SPEED_UNIT == SPEED_UNIT_MPH:
 					formatted_string = '%d %s' % (car_state.speed_mph_current, SPEED_UNIT['speed_suffix'])
-				cols[COLUMN_POSITIONS['COL_SPEED_CURRENT']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_SPEED_CURRENT']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 			# --- COL_SPEED_MAX ---
-			if 'COL_SPEED_MAX' in COLUMN_POSITIONS:
+			if 'COL_SPEED_MAX' in self.grid_column_positions:
 				if SPEED_UNIT == SPEED_UNIT_KMH:
 					formatted_string = '%.2f %s' % (car_state.speed_kmh_max, SPEED_UNIT['speed_suffix'])
 				elif SPEED_UNIT == SPEED_UNIT_MPH:
 					formatted_string = '%.2f %s' % (car_state.speed_mph_max, SPEED_UNIT['speed_suffix'])
-				cols[COLUMN_POSITIONS['COL_SPEED_MAX']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
+				cols[self.grid_column_positions['COL_SPEED_MAX']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 				if ENABLE_BEST_WORST_COLOR:
 					if app_data.best_worst['speed_max']['best']['car_id'] == car_id:
-						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPEED_MAX']], COLOR_BEST)
+						self.update_column_best_worst(cols[self.grid_column_positions['COL_SPEED_MAX']], COLOR_BEST)
 					elif app_data.best_worst['speed_max']['worst']['car_id'] == car_id:
-						self.update_column_best_worst(cols[COLUMN_POSITIONS['COL_SPEED_MAX']], COLOR_WORST)
+						self.update_column_best_worst(cols[self.grid_column_positions['COL_SPEED_MAX']], COLOR_WORST)
 
 	# -------------------------------------
 	def trim_column(self, col_name, value, extra_time=0):
 		# -------------------------------------
-		return value[:COL_SETTINGS[col_name]['width'] - extra_time]
+		return value[:COL_SETTINGS_LEADERBOARD[col_name]['width'] - extra_time]
 
 	# -------------------------------------
 	def update_column_best_worst(self, column, color_dict):
@@ -249,12 +323,46 @@ class AppLeaderboard(Control):
 	# -------------------------------------
 	def update_grid_visibility(self):
 		# -------------------------------------
-		for i in range(NUMBER_OF_ROWS + HEADER_ROWS, len(self.grid.rows)):
+		for i in range(self.grid_header_rows + NUMBER_OF_ROWS_APP_LAPS, len(self.grid.rows)):
 			self.grid.hide_row(i)
-		for i in range(HEADER_ROWS, HEADER_ROWS + NUMBER_OF_ROWS):
+		for i in range(self.grid_header_rows, self.grid_header_rows + NUMBER_OF_ROWS_APP_LAPS):
 			self.grid.show_row(i)
-		self.set_size(self.size.x, self.grid.height + GRID_TOP_OFFSET)
+		self.set_size(self.size.x, self.grid.height + self.grid_top_offset + self.mode_selection_top_offset)
 		self.set_size(self.grid.width + WINDOW_BORDER + WINDOW_PIN_WIDTH, self.size.y)
+
+	# -------------------------------------
+	def mode_selection_left_label_on_clicked(self):
+		# -------------------------------------
+		"""
+		if self.selected_driver is None:
+			car_id = 0
+		else:
+			index = app_data.cars.cars_list.index(self.selected_driver)
+			if index == app_data.cars.cars_id_min:
+				car_id = app_data.cars.cars_id_max
+			else:
+				car_id = app_data.cars.cars_list[index - 1]
+		self.selected_driver = car_id
+		self.mode_selection_label.set_text(app_data.cars.cars_dict[car_id]['driver_name'])
+		"""
+		log('app_leaderboard.mode_selection_left_label_on_clicked()')
+
+	# -------------------------------------
+	def mode_selection_right_label_on_clicked(self):
+		# -------------------------------------
+		"""
+		if self.selected_driver is None:
+			car_id = 0
+		else:
+			index = app_data.cars.cars_list.index(self.selected_driver)
+			if index == app_data.cars.cars_id_max:
+				car_id = app_data.cars.cars_id_min
+			else:
+				car_id = app_data.cars.cars_list[index + 1]
+		self.selected_driver = car_id
+		self.mode_selection_label.set_text(app_data.cars.cars_dict[car_id]['driver_name'])
+		"""
+		log('app_leaderboard.mode_selection_right_label_on_clicked()')
 
 # -------------------------------------
 def time_left_as_string():
@@ -263,6 +371,16 @@ def time_left_as_string():
 		return time_to_string(int(info.graphics.sessionTimeLeft), include_ms=False)
 	except OverflowError:
 		return 'inf'
+
+# -------------------------------------
+def mode_selection_left_label_on_clicked(*args):
+	# -------------------------------------
+	app_leaderboard.mode_selection_left_label_on_clicked()
+
+# -------------------------------------
+def mode_selection_right_label_on_clicked(*args):
+	# -------------------------------------
+	app_leaderboard.mode_selection_right_label_on_clicked()
 
 # -------------------------------------
 # Main

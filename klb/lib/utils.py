@@ -63,7 +63,7 @@ def async(func):
 # -------------------------------------
 def log(s):
 	# -------------------------------------
-	msg = 'KLB> {}'.format(s)
+	msg = 'KLB>{}'.format(s)
 	ac.log(msg)
 	ac.console(msg)
 
