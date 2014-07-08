@@ -55,7 +55,7 @@ AVERAGE_FRAMERATE = 40
 UPDATE_EVERY_X_FRAMES = 2
 
 # ---------- Window Settings ----------
-WINDOW_OPACITY = 0.8
+WINDOW_OPACITY = 0.5
 WINDOW_BORDER = 5 # Pixels
 WINDOW_TOP_OFFSET = 0 # Pixels
 WINDOW_PIN_WIDTH = 35 # Pixels

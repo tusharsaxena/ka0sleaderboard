@@ -15,13 +15,11 @@
 
 import ac
 import acsys
-import codecs
 import itertools
-import json
-import os
 import re
 
 from .config import *
+from ..lib.json_data import JsonData
 from ..lib.sim_info import info
 from ..lib.utils import Signal, log
 
@@ -60,11 +58,8 @@ class CarState:
 			car_name = CAR_NAME_DICT[self.car_name_id]
 		else:
 			try:
-				ui_car_json_file_path = os.path.join(os.getcwd(), u'content', u'cars', self.car_name_id, u'ui', u'ui_car.json')
-				with codecs.open(ui_car_json_file_path, "rb", encoding="windows-1252") as ui_car_json_file:
-					data = ui_car_json_file.read().replace('\n', '').replace('\r', '').replace('\t', '')
-				json_data = json.loads(data)
-				car_name = json_data['name']
+				car_data = JsonData(type='cars', key=self.car_name_id)
+				car_name = car_data.get('name')
 				CAR_NAME_DICT[self.car_name_id] = car_name
 			except Exception:
 				car_name = self.car_name_id
@@ -79,16 +74,11 @@ class CarState:
 			track_length_mi = TRACK_LENGTH_DICT['mi']
 		else:
 			try:
-				ui_track_json_file_path = os.path.join(os.getcwd(), u'content', u'tracks', self.track_name_id, u'ui', u'ui_track.json')
-				with codecs.open(ui_track_json_file_path, "rb", encoding="windows-1252") as ui_track_json_file:
-					data = ui_track_json_file.read().replace('\n', '').replace('\r', '').replace('\t', '')
-				json_data = json.loads(data)
-				track_length_str = json_data['length']
-
+				track_data = JsonData(type='tracks', key=self.track_name_id)
+				track_length_str = track_data.get('length')
 				track_length_nondecimal = RE_NON_DECIMAL.sub('', track_length_str)
 				track_length_km = float(track_length_nondecimal)
 				track_length_mi = round(track_length_km / KM_TO_MILES, 3)
-
 				TRACK_LENGTH_DICT['km'] = track_length_km
 				TRACK_LENGTH_DICT['mi'] = track_length_mi
 			except Exception:

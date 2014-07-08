@@ -26,6 +26,7 @@
   - ac.addOnAppActivatedListener() and ac.addOnAppDismissedListener()
 * [Performance] laps.py -> time_at_position ... use car_state.completion_race  
 * [Performance] Move some of the specific configuration into individual app classes
+* [Bug] APP_LAPS -> rows get colored even if lap not reached for current car
 * [Bug] car_state.py --> self.number_of_laps = info.graphics.numberOfLaps if info.graphics.numberOfLaps > 0 else 2
 * [Bug] Fix RaceStatus.first_line_crossed for practice/hotlap modes
   - This should automatically fix COL_COMPLETION_LAP display
