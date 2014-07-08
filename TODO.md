@@ -3,7 +3,7 @@
 ----------------------------
 
 * [Feature] Add modes in APP_LEADERBOARD
-* [Feature] Add best/worst coloring in APP_LEADERBOARD
+* [Feature] Add best/worst coloring in APP_LAPS
 * [Feature] Add up/down scroll buttons for both app windows
 * [Feature] Add average speed column
 * [Feature] Add session delta & predicted lap time

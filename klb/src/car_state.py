@@ -177,14 +177,6 @@ class CarState:
 		if self.speed_kmh_current > self.speed_kmh_max:
 			self.speed_kmh_max = self.speed_kmh_current
 
-		"""
-		log('------------------------------')
-		log('Car: %s %s' % (self.car_id, self.driver_name))
-		log('Current Splits: %s' % (self.current_splits))
-		log('---')
-		log('Laps: %s' % str(self.laps))
-		log('Splits: %s' % str(self.splits))
-		"""
 		self.laps[self.completed_laps + 1] = self.current_lap
 		self.splits[self.completed_laps + 1] = self.current_splits
 		for i, current_split in enumerate(self.current_splits):
@@ -195,11 +187,6 @@ class CarState:
 					self.splits[self.completed_laps + 1][i] = 0
 			else:
 				self.splits[self.completed_laps + 1][i] = current_split
-		"""
-		log('---')
-		log('Laps: %s' % str(self.laps))
-		log('Splits: %s' % str(self.splits))
-		"""
 
 		is_new_lap = self.completed_laps > self._last_lap_number or (self.current_lap and self.current_lap < 300)
 		if is_new_lap and not self._lap_handled:

@@ -42,11 +42,6 @@ class Cars(object):
 		self.laps = None
 		self.car_states = None
 
-		self.cars_dict = dict()
-		self.cars_list = list()
-		self.cars_id_min = None
-		self.cars_id_max = None
-
 		self.own_grid_pos = None
 		self.full_grid = None
 		self.visible_grid = None
@@ -60,15 +55,6 @@ class Cars(object):
 		self._restart_handled = False
 		for lap, car_state, in zip(self.laps, self.car_states):
 			car_state.on_new_lap.connect(partial(lap.on_new_lap, car_state))
-
-		for car_state in self.car_states:
-			self.cars_dict[car_state.car_id] = {'car_name': car_state.car_name, 'driver_name': car_state.driver_name}
-			self.cars_list.append(car_state.car_id)
-			if self.cars_id_min is None or car_state.car_id < self.cars_id_min:
-				self.cars_id_min = car_state.car_id
-			if self.cars_id_max is None or car_state.car_id > self.cars_id_max:
-				self.cars_id_max = car_state.car_id
-		self.cars_list = sorted(self.cars_list)
 
 	# -------------------------------------
 	def get_players(self):
@@ -239,14 +225,6 @@ class Cars(object):
 			self.calc_deltas_build_entry(entry, 'PREV', id_prev, grid_pos_prev)
 
 			# Calculate deltas
-			"""
-			delta_time_lead = self.calc_deltas_time_calculation(car_id, grid_pos, entry['LEAD'])
-			delta_time_prev = self.calc_deltas_time_calculation(car_id, grid_pos, entry['PREV'])
-			delta_time_you = self.calc_deltas_time_calculation(car_id, grid_pos, entry['YOU'])
-			delta_distance_lead_km, delta_distance_lead_mi = self.calc_deltas_distance_calculation(car_id, grid_pos, entry['LEAD'])
-			delta_distance_prev_km, delta_distance_prev_mi = self.calc_deltas_distance_calculation(car_id, grid_pos, entry['PREV'])
-			delta_distance_you_km, delta_distance_you_mi = self.calc_deltas_distance_calculation(car_id, grid_pos, entry['YOU'])
-			"""
 			delta_time_lead, delta_distance_lead_km, delta_distance_lead_mi = self.calc_deltas_calculation(car_id, grid_pos, entry['LEAD'])
 			delta_time_prev, delta_distance_prev_km, delta_distance_prev_mi = self.calc_deltas_calculation(car_id, grid_pos, entry['PREV'])
 			delta_time_you, delta_distance_you_km, delta_distance_you_mi = self.calc_deltas_calculation(car_id, grid_pos, entry['YOU'])
