@@ -9,10 +9,6 @@
 #             : Original code by Rombik
 # -----------------------------------------------------------------------------
 
-# TODO : By default add all columns to grid
-# TODO : Selectively show/hide columns based on grid visibility
-# TODO : Change on_update() to work with only visible cells of grid
-
 # -------------------------------------
 # Imports
 # -------------------------------------
@@ -49,101 +45,11 @@ class AppLeaderboard(Control):
 	# -------------------------------------
 	def on_startup(self, ac_version):
 		# -------------------------------------
-		# Create window elements
-		self.create_window_elements()
-
-		# Initialize mode selection
-		self.mode_selection_id_current = 0 # Initially set to mode #0 - i.e. Default
-		self.mode_selection_label.set_text(COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['name'])
-
-		return self.NAME
-
-	# -------------------------------------
-	def define_window_elements_parameters(self):
-		# -------------------------------------
-		self.window_max_width = WINDOW_BORDER + WINDOW_PIN_WIDTH
-		self.grid_column_labels = tuple()
-		self.grid_column_widths = tuple()
-		self.grid_column_aligns = tuple()
-		self.grid_column_x_pos = tuple()
-		self.grid_column_positions = dict()
-		column_counter = 0
-
-		x_pos = WINDOW_BORDER
-		for entry_id in COLUMN_LAYOUT_LEADERBOARD:
-			entry = COL_SETTINGS_LEADERBOARD[entry_id]
-			if entry_id == 'COL_SPLIT':
-				for i in range(SPLIT_COUNT):
-					self.grid_column_labels += (entry['label'] + str(i + 1),)
-					self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
-					self.grid_column_aligns += (entry['align'],)
-					self.grid_column_x_pos += (x_pos,)
-					self.grid_column_positions[entry_id + '_' + str(i + 1)] = column_counter
-					self.window_max_width += (LETTER_WIDTH * entry['width'])
-					x_pos += round(LETTER_WIDTH * entry['width'])
-					column_counter += 1
-			else:
-				self.grid_column_labels += (entry['label'],)
-				self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
-				self.grid_column_aligns += (entry['align'],)
-				self.grid_column_x_pos += (x_pos,)
-				self.grid_column_positions[entry_id] = column_counter
-				self.window_max_width += (LETTER_WIDTH * entry['width'])
-				x_pos += round(LETTER_WIDTH * entry['width'])
-				column_counter += 1
-
-		del column_counter
-
-		self.grid_header_rows = 1
-		self.grid_num_rows = self.grid_header_rows + NUMBER_OF_ROWS
-		self.grid_top_offset = WINDOW_TOP_OFFSET + WINDOW_BORDER * 2
-		self.grid_max_height = self.grid_top_offset + ROW_HEIGHT * self.grid_num_rows
-
-		self.mode_selection_top_offset = ROW_HEIGHT + 5
-		self.mode_selection_label_width = round(LETTER_WIDTH * 3)
-
-		log('---------- ---------- ----------')
-		log('grid_column_labels    : %s' % str(self.grid_column_labels))
-		log('grid_column_widths    : %s' % str(self.grid_column_widths))
-		log('grid_column_aligns    : %s' % str(self.grid_column_aligns))
-		log('grid_column_x_pos     : %s' % str(self.grid_column_x_pos))
-		log('grid_column_positions : %s' % str(self.grid_column_positions))
-		log('---------- ---------- ----------')
-
-	# -------------------------------------
-	def create_window_elements(self):
-		# -------------------------------------
-		"""
-		self.define_window_elements_parameters()
-
-		# Initialize window
-		self.set_size(self.window_max_width, self.grid_max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
-
-		# Initialize grid
-		self.grid = Grid(self.grid_num_rows, len(self.grid_column_widths), ROW_HEIGHT, self.grid_column_widths, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET + self.mode_selection_top_offset, app_id=self.app_id)
-
-		# Set column labels
-		self.grid.set_texts(*((0,) + self.grid_column_labels))
-
-		# Set alignment for every column
-		for row in self.grid.rows:
-			for column_id, column in enumerate(self.grid_column_labels):
-				alignment = self.grid_column_aligns[column_id]
-				row[column_id].align(alignment)
-
-		# Set header color
-		for row in self.grid.rows[:self.grid_header_rows]:
-			for column_id, column in enumerate(self.grid_column_labels):
-				row[column_id].set_bg_color(COLOR_BACKGROUND_HEADER).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
-		"""
-
+		# Define window elements parameters
 		self.define_window_elements_parameters()
 
 		# Initialize grid
-		total_num_grid_columns = len(COL_SETTINGS_LEADERBOARD)
-		if 'COL_SPLIT' in COL_SETTINGS_LEADERBOARD:
-			total_num_grid_columns += SPLIT_COUNT - 1
-		self.grid = Grid(NUMBER_OF_ROWS + 1, total_num_grid_columns, ROW_HEIGHT, [1] * total_num_grid_columns, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET + ROW_HEIGHT + 5, app_id=self.app_id)
+		self.grid = Grid(self.grid_num_rows, self.total_num_grid_columns, ROW_HEIGHT, [1] * self.total_num_grid_columns, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET + self.mode_selection_top_offset, app_id=self.app_id)
 
 		# Mode selection text
 		self.mode_selection_label = Label(text='Layout', app_id=self.app_id)
@@ -168,20 +74,65 @@ class AppLeaderboard(Control):
 		self.mode_selection_right_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_SELECTOR).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_SELECTOR).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR)
 		self.mode_selection_right_label.add_click_listener(mode_selection_right_label_on_clicked)
 
+		# Initialize mode selection
+		self.mode_selection_id_current = 0  # Initially set to mode #0 - i.e. Default
+		self.mode_selection_label.set_text(COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['name'])
+
 		# Update grid
 		self.update_grid_visibility()
 
+		return self.NAME
+
 	# -------------------------------------
-	def init_mode_selection_dictionary(self):
+	def define_window_elements_parameters(self):
 		# -------------------------------------
-		for k, v in COLUMN_LAYOUT_TEMPLATES_LEADERBOARD.items():
-			self.mode_selection_dict[k] = {'name': v['name'], 'layout': v['layout']}
-			self.mode_selection_list.append(k)
-			if self.mode_selection_id_min is None or k < self.mode_selection_id_min:
-				self.mode_selection_id_min = k
-			if self.mode_selection_id_max is None or k > self.mode_selection_id_max:
-				self.mode_selection_id_max = k
-		self.mode_selection_list = sorted(self.mode_selection_list)
+		self.window_max_width = WINDOW_BORDER + WINDOW_PIN_WIDTH
+		self.grid_column_labels = tuple()
+		self.grid_column_widths = tuple()
+		self.grid_column_aligns = tuple()
+		self.grid_column_x_position = tuple()
+		self.grid_column_positions = dict()
+
+		column_counter = 0
+		x_position = WINDOW_BORDER
+		for entry_id in COLUMN_LAYOUT_LEADERBOARD:
+			entry = COL_SETTINGS_LEADERBOARD[entry_id]
+			if entry_id == 'COL_SPLIT':
+				for i in range(SPLIT_COUNT):
+					self.grid_column_labels += (entry['label'] + str(i + 1),)
+					self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
+					self.grid_column_aligns += (entry['align'],)
+					self.grid_column_x_position += (x_position,)
+					self.grid_column_positions[entry_id + '_' + str(i + 1)] = column_counter
+					self.window_max_width += (LETTER_WIDTH * entry['width'])
+					x_position += round(LETTER_WIDTH * entry['width'])
+					column_counter += 1
+			else:
+				self.grid_column_labels += (entry['label'],)
+				self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
+				self.grid_column_aligns += (entry['align'],)
+				self.grid_column_x_position += (x_position,)
+				self.grid_column_positions[entry_id] = column_counter
+				self.window_max_width += (LETTER_WIDTH * entry['width'])
+				x_position += round(LETTER_WIDTH * entry['width'])
+				column_counter += 1
+
+		self.grid_header_rows = 1
+		self.grid_num_rows = self.grid_header_rows + NUMBER_OF_ROWS
+		self.grid_top_offset = WINDOW_TOP_OFFSET + WINDOW_BORDER * 2
+		self.grid_max_height = self.grid_top_offset + ROW_HEIGHT * self.grid_num_rows
+		self.mode_selection_top_offset = ROW_HEIGHT + WINDOW_BORDER
+		self.mode_selection_label_width = round(LETTER_WIDTH * 3)
+		#self.window_max_height = self.mode_selection_top_offset + self.grid_top_offset + self.grid_max_height
+		self.window_max_height = (WINDOW_BORDER * 2) + ROW_HEIGHT + (ROW_HEIGHT * self.grid_num_rows)
+
+		self.total_num_grid_columns = len(COL_SETTINGS_LEADERBOARD)
+		if 'COL_SPLIT' in COL_SETTINGS_LEADERBOARD:
+			self.total_num_grid_columns += SPLIT_COUNT - 1
+
+		self.active_num_grid_columns = len(COLUMN_LAYOUT_LEADERBOARD)
+		if 'COL_SPLIT' in COLUMN_LAYOUT_LEADERBOARD:
+			self.active_num_grid_columns += SPLIT_COUNT - 1
 
 	# -------------------------------------
 	def on_update(self, dt):
@@ -372,86 +323,42 @@ class AppLeaderboard(Control):
 	# -------------------------------------
 	def update_grid_visibility(self):
 		# -------------------------------------
-		"""
-		for i in range(self.grid_header_rows + NUMBER_OF_ROWS_APP_LAPS, len(self.grid.rows)):
-			self.grid.hide_row(i)
-		for i in range(self.grid_header_rows, self.grid_header_rows + NUMBER_OF_ROWS_APP_LAPS):
-			self.grid.show_row(i)
-		self.set_size(self.size.x, self.grid.height + self.grid_top_offset + self.mode_selection_top_offset)
-		self.set_size(self.grid.width + WINDOW_BORDER + WINDOW_PIN_WIDTH, self.size.y)
-		"""
-
-		"""
-        for i in range(self.pos_count_label.current_value + self.HEADER_ROWS, len(self.grid.rows)):
-            self.grid.hide_row(i)
-        for i in range(self.HEADER_ROWS, self.pos_count_label.current_value + self.HEADER_ROWS):
-            self.grid.show_row(i)
-        self.set_size(self.size.x, self.grid.height + self.grid_top_offset)
-
-        for i in range(self.columns_label.current_value, len(self.grid.rows[0])):
-            self.grid.hide_column(i)
-        for i in range(self.COL_DELTA, self.columns_label.current_value):
-            self.grid.show_column(i)
-        self.set_size(self.grid.width + BORDER + PIN_WIDTH, self.size.y)
-		"""
-
-		"""
-		self.define_window_elements_parameters()
-
-		# Initialize window
-		self.set_size(self.window_max_width, self.grid_max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
-
-		# Initialize grid
-		self.grid = Grid(self.grid_num_rows, len(self.grid_column_widths), ROW_HEIGHT, self.grid_column_widths, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET + self.mode_selection_top_offset, app_id=self.app_id)
-
-		# Set column labels
-		self.grid.set_texts(*((0,) + self.grid_column_labels))
-
-		# Set alignment for every column
-		for row in self.grid.rows:
-			for column_id, column in enumerate(self.grid_column_labels):
-				alignment = self.grid_column_aligns[column_id]
-				row[column_id].align(alignment)
-
-		# Set header color
-		for row in self.grid.rows[:self.grid_header_rows]:
-			for column_id, column in enumerate(self.grid_column_labels):
-				row[column_id].set_bg_color(COLOR_BACKGROUND_HEADER).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
-		"""
-
 		# Define window element parameters
 		self.define_window_elements_parameters()
 
 		# Set window size
-		self.set_size(self.window_max_width, self.grid_max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
+		#self.set_size(self.window_max_width, self.grid_max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
+		self.set_size(self.window_max_width, self.window_max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
 
 		# Show/hide columns
-		for i in range(len(COL_SETTINGS_LEADERBOARD)):
-			if i <= len(COLUMN_LAYOUT_LEADERBOARD):
-				self.grid.show_column(i)
-			else:
-				self.grid.hide_column(i)
+		for i in range(self.active_num_grid_columns):
+			self.grid.show_column(i)
+		for i in range(self.active_num_grid_columns, self.total_num_grid_columns):
+			self.grid.hide_column(i)
 
-		#for row in self.grid.rows:
-		#	for i, col in enumerate(row):
-		#		col.set_size(100, ROW_HEIGHT)
 		for row in self.grid.rows[:self.grid_header_rows]:
-			for column_id, column in enumerate(range(len(COLUMN_LAYOUT_LEADERBOARD))):
+			for column_id, column in enumerate(range(self.active_num_grid_columns)):
 				row[column_id].set_bg_color(COLOR_BACKGROUND_HEADER).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
 				row[column_id].set_text(self.grid_column_labels[column_id])
 
-		y_position = WINDOW_TOP_OFFSET + WINDOW_BORDER * 2 + ROW_HEIGHT + 5
+		y_position = WINDOW_BORDER + WINDOW_TOP_OFFSET + self.mode_selection_top_offset
 		for row_id, row in enumerate(self.grid.rows):
-			#x_position = WINDOW_BORDER
-			for column_id, column in enumerate(range(len(COLUMN_LAYOUT_LEADERBOARD))):
-				#log(str(row_id) + ':' + str(column_id) + ' ==> ' + str(row[column_id]))
-				#log(str(COL_SETTINGS_LEADERBOARD[COLUMN_LAYOUT_LEADERBOARD[column_id]]['width'] * LETTER_WIDTH))
-				#self.grid_column_widths
-				#self.grid_column_positions
+			for column_id, column in enumerate(range(self.active_num_grid_columns)):
 				row[column_id].set_size(self.grid_column_widths[column_id], ROW_HEIGHT)
-				row[column_id].set_pos(self.grid_column_x_pos[column_id], y_position)
-			#x_position += COL_SETTINGS_LEADERBOARD[COLUMN_LAYOUT_LEADERBOARD[column_id]]['width'] * LETTER_WIDTH
+				row[column_id].set_pos(self.grid_column_x_position[column_id], y_position)
 			y_position += ROW_HEIGHT
+
+	# -------------------------------------
+	def init_mode_selection_dictionary(self):
+		# -------------------------------------
+		for k, v in COLUMN_LAYOUT_TEMPLATES_LEADERBOARD.items():
+			self.mode_selection_dict[k] = {'name': v['name'], 'layout': v['layout']}
+			self.mode_selection_list.append(k)
+			if self.mode_selection_id_min is None or k < self.mode_selection_id_min:
+				self.mode_selection_id_min = k
+			if self.mode_selection_id_max is None or k > self.mode_selection_id_max:
+				self.mode_selection_id_max = k
+		self.mode_selection_list = sorted(self.mode_selection_list)
 
 	# -------------------------------------
 	def mode_selection_left_label_on_clicked(self):
@@ -471,15 +378,9 @@ class AppLeaderboard(Control):
 		self.mode_selection_id_current = selected_mode
 		self.mode_selection_label.set_text(self.mode_selection_dict[selected_mode]['name'])
 
-		#self.grid.hide_column(1)
-		#for grid_row_id, cols in enumerate(self.grid.rows[self.grid_header_rows:]):
-		#	cols[1].set_size(0, ROW_HEIGHT)
-
 		global COLUMN_LAYOUT_LEADERBOARD
 		COLUMN_LAYOUT_LEADERBOARD = COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['layout']
 		self.update_grid_visibility()
-
-	#self.create_window_elements()
 
 	# -------------------------------------
 	def mode_selection_right_label_on_clicked(self):
@@ -499,15 +400,9 @@ class AppLeaderboard(Control):
 		self.mode_selection_id_current = selected_mode
 		self.mode_selection_label.set_text(self.mode_selection_dict[selected_mode]['name'])
 
-		#self.grid.show_column(1)
-		#for grid_row_id, cols in enumerate(self.grid.rows[self.grid_header_rows:]):
-		#	cols[1].set_size(100, ROW_HEIGHT)
-
 		global COLUMN_LAYOUT_LEADERBOARD
 		COLUMN_LAYOUT_LEADERBOARD = COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['layout']
 		self.update_grid_visibility()
-
-	#self.create_window_elements()
 
 # -------------------------------------
 def time_left_as_string():
