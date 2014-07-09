@@ -2,8 +2,8 @@
 ------------TODO------------
 ----------------------------
 
-* [Feature] Add modes in APP_LEADERBOARD
 * [Feature] Add best/worst coloring in APP_LAPS
+* [Feature] Temporarily color a lap or sector time as soon as it completes (as a highlight)
 * [Feature] Add up/down scroll buttons for both app windows
 * [Feature] Add average speed column
 * [Feature] Add session delta & predicted lap time
@@ -15,13 +15,9 @@
   - Add separate configurations per mode
   - No configuration GUI, just use presets (dynamic, based on config folder structure)
 * [Feature] Handle replays
-* [Feature] Add multiple windows
 * [Feature] Add graphs
-* [Feature] Add hotlap mode
-* [Feature] Add drag mode
-* [Feature] Add drift mode
+* [Feature] Add drift points column
 * [Feature] Handle delta timing better
-* [Feature] [Maybe] Temporarily color a lap or sector time as soon as it completes (as a highlight)
 * [Performance] Don't update GUI apps when they are hidden
   - ac.addOnAppActivatedListener() and ac.addOnAppDismissedListener()
 * [Performance] laps.py -> time_at_position ... use car_state.completion_race  
@@ -71,3 +67,5 @@
   - D:\Games\SteamApps\common\assettocorsa\content\tracks\nurburgring\ui\ui_track.json
 * [Feature] Add user setting to manage update frequency (dt variable)
   - Perhaps have separate record and view update frequencies
+* [Feature] Add modes in APP_LEADERBOARD
+* [Feature] Add hotlap mode

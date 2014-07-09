@@ -33,7 +33,7 @@ SPEED_UNIT_MPH = {'speed_suffix': 'mph', 'distance_suffix_large': 'mi', 'distanc
 INCLUDE_LEADER = True
 
 # Number of rows to display in the app (excluding the header)
-NUMBER_OF_ROWS = 8
+NUMBER_OF_ROWS_APP_LEADERBOARD = 8
 NUMBER_OF_ROWS_APP_LAPS = 8
 
 # Toggle whether to keep previous previous lap splits for some time [True|False]
@@ -75,22 +75,22 @@ OPACITY_BACKGROUND_HEADER = 0.2
 # Color settings for mode selection text
 COLOR_FOREGROUND_MODE_SELECTION_TEXT = RGB(255, 255, 255)
 COLOR_BACKGROUND_MODE_SELECTION_TEXT = RGB(0, 0, 0)
-OPACITY_BACKGROUND_MODE_SELECTION_TEXT = 0.2
+OPACITY_BACKGROUND_MODE_SELECTION_TEXT = 0.0
 
 # Color settings for mode selection selector
 COLOR_FOREGROUND_MODE_SELECTION_SELECTOR = RGB(255, 255, 255)
 COLOR_BACKGROUND_MODE_SELECTION_SELECTOR = RGB(127, 127, 127)
-OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR = 0.2
+OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR = 0.3
 
 # Color settings for odd rows (1,3,5,7...)
 COLOR_FOREGROUND_ROW_1 = RGB(255, 255, 255)
 COLOR_BACKGROUND_ROW_1 = RGB(0, 0, 0)
-OPACITY_BACKGROUND_ROW_1 = 0.2
+OPACITY_BACKGROUND_ROW_1 = 0.3
 
 # Color settings for even rows (2,4,6,8...)
 COLOR_FOREGROUND_ROW_2 = RGB(255, 255, 255)
 COLOR_BACKGROUND_ROW_2 = RGB(96, 96, 96)
-OPACITY_BACKGROUND_ROW_2 = 0.2
+OPACITY_BACKGROUND_ROW_2 = 0.3
 
 # Enable self coloring [True|False]
 ENABLE_SELF_COLOR = True
@@ -99,7 +99,7 @@ ENABLE_SELF_COLOR = True
 # Set these values to None if you don't want this to override the normal color for that cell
 COLOR_FOREGROUND_SELF = RGB(255, 255, 255)
 COLOR_BACKGROUND_SELF = RGB(192, 192, 0)
-OPACITY_BACKGROUND_SELF = 0.2
+OPACITY_BACKGROUND_SELF = 0.3
 
 # Enable best/worst coloring [True|False]
 ENABLE_BEST_WORST_COLOR = True
@@ -169,12 +169,12 @@ COL_SETTINGS_LEADERBOARD = {
 		'align': 'right'
 	},
 	'COL_DISTANCE_LAP': {
-		'label': 'Lap Dst',
+		'label': 'Lap Dist',
 		'width': 11,
 		'align': 'right'
 	},
 	'COL_DISTANCE_RACE': {
-		'label': 'Race Dst',
+		'label': 'Race Dist',
 		'width': 11,
 		'align': 'right'
 	},
@@ -247,17 +247,45 @@ COLUMN_LAYOUT_TEMPLATES_LEADERBOARD = {
 		'layout': ['COL_POSITION', 'COL_NAME', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP']
 	},
 	1: {
-		'name': 'Minimal Layout',
+		'name': 'Minimal Layout (T)',
 		'layout': ['COL_POSITION', 'COL_NAME', 'COL_DIFF_TIME_LEAD']
 	},
 	2: {
+		'name': 'Minimal Layout (D)',
+		'layout': ['COL_POSITION', 'COL_NAME', 'COL_DIFF_DISTANCE_LEAD']
+	},
+	3: {
+		'name': 'Minimal Layout (T+D)',
+		'layout': ['COL_POSITION', 'COL_NAME', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD']
+	},
+	4: {
+		'name': 'Delta Layout (T)',
+		'layout': ['COL_POSITION', 'COL_NAME', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_TIME_PREV', 'COL_DIFF_TIME_YOU']
+	},
+	5: {
+		'name': 'Delta Layout (D)',
+		'layout': ['COL_POSITION', 'COL_NAME', 'COL_DIFF_DISTANCE_LEAD', 'COL_DIFF_DISTANCE_PREV', 'COL_DIFF_DISTANCE_YOU']
+	},
+	6: {
+		'name': 'Delta Layout (T+D)',
+		'layout': ['COL_POSITION', 'COL_NAME', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_TIME_PREV', 'COL_DIFF_TIME_YOU', 'COL_DIFF_DISTANCE_LEAD', 'COL_DIFF_DISTANCE_PREV', 'COL_DIFF_DISTANCE_YOU']
+	},
+	7: {
+		'name': 'Completion Layout',
+		'layout': ['COL_POSITION', 'COL_NAME', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DISTANCE_LAP', 'COL_COMPLETION_RACE', 'COL_DISTANCE_RACE']
+	},
+	8: {
+		'name': 'Speed Layout',
+		'layout': ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
+	},
+	9: {
 		'name': 'Drag Race Layout',
 		'layout': ['COL_POSITION', 'COL_NAME', 'COL_CURR_LAP', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_DISTANCE_LEAD', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
 	},
-	3: {
-		'name': 'Full Layout',
-		'layout': ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DISTANCE_LAP', 'COL_COMPLETION_RACE', 'COL_DISTANCE_RACE', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_TIME_PREV', 'COL_DIFF_TIME_YOU', 'COL_DIFF_DISTANCE_LEAD', 'COL_DIFF_DISTANCE_PREV', 'COL_DIFF_DISTANCE_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
-	}
+	#8: {
+	#	'name': 'All Columns Layout',
+	#	'layout': ['COL_POSITION', 'COL_NAME', 'COL_CAR', 'COL_LAPS', 'COL_COMPLETION_LAP', 'COL_DISTANCE_LAP', 'COL_COMPLETION_RACE', 'COL_DISTANCE_RACE', 'COL_DIFF_TIME_LEAD', 'COL_DIFF_TIME_PREV', 'COL_DIFF_TIME_YOU', 'COL_DIFF_DISTANCE_LEAD', 'COL_DIFF_DISTANCE_PREV', 'COL_DIFF_DISTANCE_YOU', 'COL_SPLIT', 'COL_CURR_LAP', 'COL_LAST_LAP', 'COL_BEST_LAP', 'COL_SPEED_CURRENT', 'COL_SPEED_MAX']
+	#}
 }
 
 # ------ Column Settings (Laps) -------
@@ -295,4 +323,3 @@ COLUMN_LAYOUT_TEMPLATES_LAPS = {
 		'layout': ['COL_LAP_NUM', 'COL_SPLIT', 'COL_LAP_TIME']
 	}
 }
-COLUMN_LAYOUT_APP_LAPS = COLUMN_LAYOUT_TEMPLATES_LAPS[0]['layout']

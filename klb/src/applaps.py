@@ -18,7 +18,6 @@ import time
 
 from .appdata import app_data
 from .config import *
-from ..lib.sim_info import info
 from ..lib.utils import log
 from ..lib.widgets import Control, Grid, Label, time_to_string
 
@@ -42,118 +41,42 @@ class AppLaps(Control):
 		self.mode_selection_id_max = None
 		self.mode_selection_id_current = None
 
+		self.column_layout = COLUMN_LAYOUT_TEMPLATES_LAPS[0]['layout']
+
 	# -------------------------------------
 	def on_startup(self, ac_version):
 		# -------------------------------------
-		# Create window elements
-		self.create_window_elements()
-
-		# Initialize mode selection
-		self.mode_selection_id_current = 0 # Initially set to car #0 - i.e. YOU
-		self.mode_selection_label.set_text(ac.getDriverName(self.mode_selection_id_current))
-
-		return self.NAME
-
-	# -------------------------------------
-	def define_window_elements_parameters(self):
-		# -------------------------------------
-		self.window_max_width = WINDOW_BORDER + WINDOW_PIN_WIDTH
-		self.grid_column_labels = tuple()
-		self.grid_column_widths = tuple()
-		self.grid_column_aligns = tuple()
-		self.grid_column_positions = dict()
-		column_counter = 0
-
-		for entry_id in COLUMN_LAYOUT_APP_LAPS:
-			entry = COL_SETTINGS_LAPS[entry_id]
-			if entry_id == 'COL_SPLIT':
-				for i in range(SPLIT_COUNT):
-					self.grid_column_labels += (entry['label'] + str(i + 1),)
-					self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
-					self.grid_column_aligns += (entry['align'],)
-					self.grid_column_positions[entry_id + '_' + str(i + 1)] = column_counter
-					self.window_max_width += (LETTER_WIDTH * entry['width'])
-					column_counter += 1
-			else:
-				self.grid_column_labels += (entry['label'],)
-				self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
-				self.grid_column_aligns += (entry['align'],)
-				self.grid_column_positions[entry_id] = column_counter
-				self.window_max_width += (LETTER_WIDTH * entry['width'])
-				column_counter += 1
-
-		del column_counter
-
-		self.grid_header_rows = 1
-		self.grid_num_rows = self.grid_header_rows + NUMBER_OF_ROWS_APP_LAPS
-		self.grid_top_offset = WINDOW_TOP_OFFSET + WINDOW_BORDER * 2
-		self.grid_max_height = self.grid_top_offset + ROW_HEIGHT * self.grid_num_rows
-
-		self.mode_selection_top_offset = ROW_HEIGHT + 5
-		self.mode_selection_label_width = round(LETTER_WIDTH * 3)
-
-	# -------------------------------------
-	def create_window_elements(self):
-		# -------------------------------------
-		self.define_window_elements_parameters()
-
-		# Initialize window
-		self.set_size(self.window_max_width, self.grid_max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
+		# Define window elements parameters
+		self.calculate_window_parameters()
 
 		# Initialize grid
-		self.grid = Grid(self.grid_num_rows, len(self.grid_column_widths), ROW_HEIGHT, self.grid_column_widths, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET + self.mode_selection_top_offset, app_id=self.app_id)
-
-		# Set column labels
-		self.grid.set_texts(*((0,) + self.grid_column_labels))
-
-		# Set alignment for every column
-		for row in self.grid.rows:
-			for column_id, column in enumerate(self.grid_column_labels):
-				alignment = self.grid_column_aligns[column_id]
-				row[column_id].align(alignment)
-
-		# Set header color
-		for row in self.grid.rows[:self.grid_header_rows]:
-			for column_id, column in enumerate(self.grid_column_labels):
-				row[column_id].set_bg_color(COLOR_BACKGROUND_HEADER).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
+		self.grid = Grid(self.grid_num_rows, self.total_num_grid_columns, ROW_HEIGHT, [1] * self.total_num_grid_columns, font_size=FONT_SIZE, x=WINDOW_BORDER, y=self.grid_top_offset, app_id=self.app_id)
 
 		# Mode selection text
-		self.mode_selection_label = Label(text='Driver Name', app_id=self.app_id)
-		self.mode_selection_label.set_pos(WINDOW_BORDER + self.mode_selection_label_width, WINDOW_BORDER)
-		self.mode_selection_label.set_size(sum(self.grid_column_widths) - self.mode_selection_label_width * 2, self.mode_selection_top_offset)
+		self.mode_selection_label = Label(text='Layout', app_id=self.app_id)
 		self.mode_selection_label.set_font_size(FONT_SIZE).align('center')
 		self.mode_selection_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_TEXT).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_TEXT).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_TEXT)
 
 		# Mode selection selector left
 		self.mode_selection_left_label = Label(text='<', app_id=self.app_id)
-		self.mode_selection_left_label.set_pos(WINDOW_BORDER, WINDOW_BORDER)
-		self.mode_selection_left_label.set_size(self.mode_selection_label_width, self.mode_selection_top_offset)
 		self.mode_selection_left_label.set_font_size(FONT_SIZE).align('center')
 		self.mode_selection_left_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_SELECTOR).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_SELECTOR).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR)
 		self.mode_selection_left_label.add_click_listener(mode_selection_left_label_on_clicked)
 
 		# Mode selection selector right
 		self.mode_selection_right_label = Label(text='>', app_id=self.app_id)
-		self.mode_selection_right_label.set_pos(WINDOW_BORDER + sum(self.grid_column_widths) - self.mode_selection_label_width, WINDOW_BORDER)
-		self.mode_selection_right_label.set_size(self.mode_selection_label_width, self.mode_selection_top_offset)
 		self.mode_selection_right_label.set_font_size(FONT_SIZE).align('center')
 		self.mode_selection_right_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_SELECTOR).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_SELECTOR).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR)
 		self.mode_selection_right_label.add_click_listener(mode_selection_right_label_on_clicked)
 
-		# Update grid
-		self.update_grid_visibility()
+		# Initialize mode selection
+		self.mode_selection_id_current = 0  # Initially set to mode #0 - i.e. Default
+		self.mode_selection_label.set_text(ac.getDriverName(self.mode_selection_id_current))
 
-	# -------------------------------------
-	def init_mode_selection_dictionary(self):
-		# -------------------------------------
-		for car_state in app_data.cars.car_states:
-			self.mode_selection_dict[car_state.car_id] = {'car_name': car_state.car_name, 'driver_name': car_state.driver_name}
-			self.mode_selection_list.append(car_state.car_id)
-			if self.mode_selection_id_min is None or car_state.car_id < self.mode_selection_id_min:
-				self.mode_selection_id_min = car_state.car_id
-			if self.mode_selection_id_max is None or car_state.car_id > self.mode_selection_id_max:
-				self.mode_selection_id_max = car_state.car_id
-		self.mode_selection_list = sorted(self.mode_selection_list)
+		# Update window
+		self.update_window()
+
+		return self.NAME
 
 	# -------------------------------------
 	def on_update(self, dt):
@@ -228,21 +151,112 @@ class AppLaps(Control):
 			column.set_bg_opacity(color_dict['opacity'])
 
 	# -------------------------------------
-	def update_grid_visibility(self):
+	def calculate_window_parameters(self):
 		# -------------------------------------
-		for i in range(self.grid_header_rows + NUMBER_OF_ROWS_APP_LAPS, len(self.grid.rows)):
-			self.grid.hide_row(i)
-		for i in range(self.grid_header_rows, self.grid_header_rows + NUMBER_OF_ROWS_APP_LAPS):
-			self.grid.show_row(i)
-		self.set_size(self.size.x, self.grid.height + self.grid_top_offset + self.mode_selection_top_offset)
-		self.set_size(self.grid.width + WINDOW_BORDER + WINDOW_PIN_WIDTH, self.size.y)
+		self.window_max_width = WINDOW_BORDER + WINDOW_PIN_WIDTH
+		self.grid_column_labels = tuple()
+		self.grid_column_widths = tuple()
+		self.grid_column_aligns = tuple()
+		self.grid_column_x_position = tuple()
+		self.grid_column_positions = dict()
+
+		column_counter = 0
+		x_position = WINDOW_BORDER
+		for entry_id in self.column_layout:
+			entry = COL_SETTINGS_LAPS[entry_id]
+			if entry_id == 'COL_SPLIT':
+				for i in range(SPLIT_COUNT):
+					self.grid_column_labels += (entry['label'] + str(i + 1),)
+					self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
+					self.grid_column_aligns += (entry['align'],)
+					self.grid_column_x_position += (x_position,)
+					self.grid_column_positions[entry_id + '_' + str(i + 1)] = column_counter
+					self.window_max_width += (LETTER_WIDTH * entry['width'])
+					x_position += round(LETTER_WIDTH * entry['width'])
+					column_counter += 1
+			else:
+				self.grid_column_labels += (entry['label'],)
+				self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
+				self.grid_column_aligns += (entry['align'],)
+				self.grid_column_x_position += (x_position,)
+				self.grid_column_positions[entry_id] = column_counter
+				self.window_max_width += (LETTER_WIDTH * entry['width'])
+				x_position += round(LETTER_WIDTH * entry['width'])
+				column_counter += 1
+
+		self.grid_header_rows = 1
+		self.grid_num_rows = self.grid_header_rows + NUMBER_OF_ROWS_APP_LAPS
+		self.mode_selection_height = ROW_HEIGHT + 3
+		self.mode_selection_label_width = round(LETTER_WIDTH * 3)
+		self.grid_top_offset = WINDOW_BORDER + self.mode_selection_height + WINDOW_BORDER
+		self.window_max_height = self.grid_top_offset + (ROW_HEIGHT * self.grid_num_rows) + WINDOW_BORDER
+
+		self.total_num_grid_columns = len(COL_SETTINGS_LAPS)
+		if 'COL_SPLIT' in COL_SETTINGS_LAPS:
+			self.total_num_grid_columns += SPLIT_COUNT - 1
+
+		self.active_num_grid_columns = len(self.column_layout)
+		if 'COL_SPLIT' in self.column_layout:
+			self.active_num_grid_columns += SPLIT_COUNT - 1
+
+	# -------------------------------------
+	def update_window(self):
+		# -------------------------------------
+		# Define window element parameters
+		self.calculate_window_parameters()
+
+		# Set window size
+		self.set_size(self.window_max_width, self.window_max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
+
+		# Show/hide columns
+		for i in range(self.active_num_grid_columns):
+			self.grid.show_column(i)
+		for i in range(self.active_num_grid_columns, self.total_num_grid_columns):
+			self.grid.hide_column(i)
+
+		# Set header row
+		for row in self.grid.rows[:self.grid_header_rows]:
+			for column_id, column in enumerate(range(self.active_num_grid_columns)):
+				row[column_id].set_bg_color(COLOR_BACKGROUND_HEADER).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
+				row[column_id].set_text(self.grid_column_labels[column_id])
+
+		# Update every column
+		y_position = self.grid_top_offset
+		for row_id, row in enumerate(self.grid.rows):
+			for column_id, column in enumerate(range(self.active_num_grid_columns)):
+				row[column_id].set_size(self.grid_column_widths[column_id], ROW_HEIGHT)
+				row[column_id].set_pos(self.grid_column_x_position[column_id], y_position)
+				row[column_id].align(self.grid_column_aligns[column_id])
+			y_position += ROW_HEIGHT
+
+		# Update mode selection
+		self.mode_selection_label.set_pos(WINDOW_BORDER + self.mode_selection_label_width, WINDOW_BORDER)
+		self.mode_selection_label.set_size(sum(self.grid_column_widths) - self.mode_selection_label_width * 2, self.mode_selection_height)
+		self.mode_selection_left_label.set_pos(WINDOW_BORDER, WINDOW_BORDER)
+		self.mode_selection_left_label.set_size(self.mode_selection_label_width, self.mode_selection_height)
+		self.mode_selection_right_label.set_pos(WINDOW_BORDER + sum(self.grid_column_widths) - self.mode_selection_label_width, WINDOW_BORDER)
+		self.mode_selection_right_label.set_size(self.mode_selection_label_width, self.mode_selection_height)
+
+	# -------------------------------------
+	def init_mode_selection_dictionary(self):
+		# -------------------------------------
+		for car_state in app_data.cars.car_states:
+			self.mode_selection_dict[car_state.car_id] = {'car_name': car_state.car_name, 'driver_name': car_state.driver_name}
+			self.mode_selection_list.append(car_state.car_id)
+			if self.mode_selection_id_min is None or car_state.car_id < self.mode_selection_id_min:
+				self.mode_selection_id_min = car_state.car_id
+			if self.mode_selection_id_max is None or car_state.car_id > self.mode_selection_id_max:
+				self.mode_selection_id_max = car_state.car_id
+		self.mode_selection_list = sorted(self.mode_selection_list)
 
 	# -------------------------------------
 	def mode_selection_left_label_on_clicked(self):
 		# -------------------------------------
+		# Init mode selection dictionary if it doesnt exist
 		if self.mode_selection_id_min is None:
 			self.init_mode_selection_dictionary()
 
+		# Get selected mode
 		if self.mode_selection_id_current is None:
 			selected_mode = 0
 		else:
@@ -251,15 +265,22 @@ class AppLaps(Control):
 				selected_mode = self.mode_selection_id_max
 			else:
 				selected_mode = self.mode_selection_list[index - 1]
+
+		# Set selected mode
 		self.mode_selection_id_current = selected_mode
 		self.mode_selection_label.set_text(self.mode_selection_dict[selected_mode]['driver_name'])
+
+		# Update window
+		self.update_window()
 
 	# -------------------------------------
 	def mode_selection_right_label_on_clicked(self):
 		# -------------------------------------
+		# Init mode selection dictionary if it doesnt exist
 		if self.mode_selection_id_min is None:
 			self.init_mode_selection_dictionary()
 
+		# Get selected mode
 		if self.mode_selection_id_current is None:
 			selected_mode = 0
 		else:
@@ -268,16 +289,13 @@ class AppLaps(Control):
 				selected_mode = self.mode_selection_id_min
 			else:
 				selected_mode = self.mode_selection_list[index + 1]
+
+		# Set selected mode
 		self.mode_selection_id_current = selected_mode
 		self.mode_selection_label.set_text(self.mode_selection_dict[selected_mode]['driver_name'])
 
-# -------------------------------------
-def time_left_as_string():
-	# -------------------------------------
-	try:
-		return time_to_string(int(info.graphics.sessionTimeLeft), include_ms=False)
-	except OverflowError:
-		return 'inf'
+		# Update window
+		self.update_window()
 
 # -------------------------------------
 def mode_selection_left_label_on_clicked(*args):
