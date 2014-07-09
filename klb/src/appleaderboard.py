@@ -18,7 +18,6 @@ import time
 
 from .appdata import app_data
 from .config import *
-from ..lib.sim_info import info
 from ..lib.utils import log
 from ..lib.widgets import Control, Grid, Label, time_to_string
 
@@ -42,6 +41,8 @@ class AppLeaderboard(Control):
 		self.mode_selection_id_max = None
 		self.mode_selection_id_current = None
 
+		self.column_layout = COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[0]['layout']
+
 	# -------------------------------------
 	def on_startup(self, ac_version):
 		# -------------------------------------
@@ -49,27 +50,21 @@ class AppLeaderboard(Control):
 		self.define_window_elements_parameters()
 
 		# Initialize grid
-		self.grid = Grid(self.grid_num_rows, self.total_num_grid_columns, ROW_HEIGHT, [1] * self.total_num_grid_columns, font_size=FONT_SIZE, x=WINDOW_BORDER, y=WINDOW_BORDER + WINDOW_TOP_OFFSET + self.mode_selection_top_offset, app_id=self.app_id)
+		self.grid = Grid(self.grid_num_rows, self.total_num_grid_columns, ROW_HEIGHT, [1] * self.total_num_grid_columns, font_size=FONT_SIZE, x=WINDOW_BORDER, y=self.grid_top_offset, app_id=self.app_id)
 
 		# Mode selection text
 		self.mode_selection_label = Label(text='Layout', app_id=self.app_id)
-		self.mode_selection_label.set_pos(WINDOW_BORDER + self.mode_selection_label_width, WINDOW_BORDER)
-		self.mode_selection_label.set_size(sum(self.grid_column_widths) - self.mode_selection_label_width * 2, self.mode_selection_top_offset)
 		self.mode_selection_label.set_font_size(FONT_SIZE).align('center')
 		self.mode_selection_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_TEXT).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_TEXT).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_TEXT)
 
 		# Mode selection selector left
 		self.mode_selection_left_label = Label(text='<', app_id=self.app_id)
-		self.mode_selection_left_label.set_pos(WINDOW_BORDER, WINDOW_BORDER)
-		self.mode_selection_left_label.set_size(self.mode_selection_label_width, self.mode_selection_top_offset)
 		self.mode_selection_left_label.set_font_size(FONT_SIZE).align('center')
 		self.mode_selection_left_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_SELECTOR).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_SELECTOR).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR)
 		self.mode_selection_left_label.add_click_listener(mode_selection_left_label_on_clicked)
 
 		# Mode selection selector right
 		self.mode_selection_right_label = Label(text='>', app_id=self.app_id)
-		self.mode_selection_right_label.set_pos(WINDOW_BORDER + sum(self.grid_column_widths) - self.mode_selection_label_width, WINDOW_BORDER)
-		self.mode_selection_right_label.set_size(self.mode_selection_label_width, self.mode_selection_top_offset)
 		self.mode_selection_right_label.set_font_size(FONT_SIZE).align('center')
 		self.mode_selection_right_label.set_color(COLOR_FOREGROUND_MODE_SELECTION_SELECTOR).set_bg_color(COLOR_BACKGROUND_MODE_SELECTION_SELECTOR).set_bg_opacity(OPACITY_BACKGROUND_MODE_SELECTION_SELECTOR)
 		self.mode_selection_right_label.add_click_listener(mode_selection_right_label_on_clicked)
@@ -78,61 +73,10 @@ class AppLeaderboard(Control):
 		self.mode_selection_id_current = 0  # Initially set to mode #0 - i.e. Default
 		self.mode_selection_label.set_text(COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['name'])
 
-		# Update grid
+		# Update grid visibility
 		self.update_grid_visibility()
 
 		return self.NAME
-
-	# -------------------------------------
-	def define_window_elements_parameters(self):
-		# -------------------------------------
-		self.window_max_width = WINDOW_BORDER + WINDOW_PIN_WIDTH
-		self.grid_column_labels = tuple()
-		self.grid_column_widths = tuple()
-		self.grid_column_aligns = tuple()
-		self.grid_column_x_position = tuple()
-		self.grid_column_positions = dict()
-
-		column_counter = 0
-		x_position = WINDOW_BORDER
-		for entry_id in COLUMN_LAYOUT_LEADERBOARD:
-			entry = COL_SETTINGS_LEADERBOARD[entry_id]
-			if entry_id == 'COL_SPLIT':
-				for i in range(SPLIT_COUNT):
-					self.grid_column_labels += (entry['label'] + str(i + 1),)
-					self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
-					self.grid_column_aligns += (entry['align'],)
-					self.grid_column_x_position += (x_position,)
-					self.grid_column_positions[entry_id + '_' + str(i + 1)] = column_counter
-					self.window_max_width += (LETTER_WIDTH * entry['width'])
-					x_position += round(LETTER_WIDTH * entry['width'])
-					column_counter += 1
-			else:
-				self.grid_column_labels += (entry['label'],)
-				self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
-				self.grid_column_aligns += (entry['align'],)
-				self.grid_column_x_position += (x_position,)
-				self.grid_column_positions[entry_id] = column_counter
-				self.window_max_width += (LETTER_WIDTH * entry['width'])
-				x_position += round(LETTER_WIDTH * entry['width'])
-				column_counter += 1
-
-		self.grid_header_rows = 1
-		self.grid_num_rows = self.grid_header_rows + NUMBER_OF_ROWS
-		self.grid_top_offset = WINDOW_TOP_OFFSET + WINDOW_BORDER * 2
-		self.grid_max_height = self.grid_top_offset + ROW_HEIGHT * self.grid_num_rows
-		self.mode_selection_top_offset = ROW_HEIGHT + WINDOW_BORDER
-		self.mode_selection_label_width = round(LETTER_WIDTH * 3)
-		#self.window_max_height = self.mode_selection_top_offset + self.grid_top_offset + self.grid_max_height
-		self.window_max_height = (WINDOW_BORDER * 2) + ROW_HEIGHT + (ROW_HEIGHT * self.grid_num_rows)
-
-		self.total_num_grid_columns = len(COL_SETTINGS_LEADERBOARD)
-		if 'COL_SPLIT' in COL_SETTINGS_LEADERBOARD:
-			self.total_num_grid_columns += SPLIT_COUNT - 1
-
-		self.active_num_grid_columns = len(COLUMN_LAYOUT_LEADERBOARD)
-		if 'COL_SPLIT' in COLUMN_LAYOUT_LEADERBOARD:
-			self.active_num_grid_columns += SPLIT_COUNT - 1
 
 	# -------------------------------------
 	def on_update(self, dt):
@@ -306,7 +250,7 @@ class AppLeaderboard(Control):
 						self.update_column_best_worst(cols[self.grid_column_positions['COL_SPEED_MAX']], COLOR_WORST)
 
 	# -------------------------------------
-	def trim_column(self, col_name, value, extra_time=0):
+	def trim_column(self, col_name, value, extra_time=0):  # This wont work for COL_SPLIT!
 		# -------------------------------------
 		return value[:COL_SETTINGS_LEADERBOARD[col_name]['width'] - extra_time]
 
@@ -321,13 +265,61 @@ class AppLeaderboard(Control):
 			column.set_bg_opacity(color_dict['opacity'])
 
 	# -------------------------------------
+	def define_window_elements_parameters(self):
+		# -------------------------------------
+		self.window_max_width = WINDOW_BORDER + WINDOW_PIN_WIDTH
+		self.grid_column_labels = tuple()
+		self.grid_column_widths = tuple()
+		self.grid_column_aligns = tuple()
+		self.grid_column_x_position = tuple()
+		self.grid_column_positions = dict()
+
+		column_counter = 0
+		x_position = WINDOW_BORDER
+		for entry_id in self.column_layout:
+			entry = COL_SETTINGS_LEADERBOARD[entry_id]
+			if entry_id == 'COL_SPLIT':
+				for i in range(SPLIT_COUNT):
+					self.grid_column_labels += (entry['label'] + str(i + 1),)
+					self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
+					self.grid_column_aligns += (entry['align'],)
+					self.grid_column_x_position += (x_position,)
+					self.grid_column_positions[entry_id + '_' + str(i + 1)] = column_counter
+					self.window_max_width += (LETTER_WIDTH * entry['width'])
+					x_position += round(LETTER_WIDTH * entry['width'])
+					column_counter += 1
+			else:
+				self.grid_column_labels += (entry['label'],)
+				self.grid_column_widths += (round(LETTER_WIDTH * entry['width']),)
+				self.grid_column_aligns += (entry['align'],)
+				self.grid_column_x_position += (x_position,)
+				self.grid_column_positions[entry_id] = column_counter
+				self.window_max_width += (LETTER_WIDTH * entry['width'])
+				x_position += round(LETTER_WIDTH * entry['width'])
+				column_counter += 1
+
+		self.grid_header_rows = 1
+		self.grid_num_rows = self.grid_header_rows + NUMBER_OF_ROWS
+		self.mode_selection_height = ROW_HEIGHT + 5
+		self.mode_selection_label_width = round(LETTER_WIDTH * 3)
+		self.grid_top_offset = WINDOW_BORDER + self.mode_selection_height + WINDOW_BORDER
+		self.window_max_height = self.grid_top_offset + (ROW_HEIGHT * self.grid_num_rows) + WINDOW_BORDER
+
+		self.total_num_grid_columns = len(COL_SETTINGS_LEADERBOARD)
+		if 'COL_SPLIT' in COL_SETTINGS_LEADERBOARD:
+			self.total_num_grid_columns += SPLIT_COUNT - 1
+
+		self.active_num_grid_columns = len(self.column_layout)
+		if 'COL_SPLIT' in self.column_layout:
+			self.active_num_grid_columns += SPLIT_COUNT - 1
+
+	# -------------------------------------
 	def update_grid_visibility(self):
 		# -------------------------------------
 		# Define window element parameters
 		self.define_window_elements_parameters()
 
 		# Set window size
-		#self.set_size(self.window_max_width, self.grid_max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
 		self.set_size(self.window_max_width, self.window_max_height).hide_icon().hide_title().set_bg_opacity(WINDOW_OPACITY).set_border(0)
 
 		# Show/hide columns
@@ -336,17 +328,27 @@ class AppLeaderboard(Control):
 		for i in range(self.active_num_grid_columns, self.total_num_grid_columns):
 			self.grid.hide_column(i)
 
+		# Set header row
 		for row in self.grid.rows[:self.grid_header_rows]:
 			for column_id, column in enumerate(range(self.active_num_grid_columns)):
 				row[column_id].set_bg_color(COLOR_BACKGROUND_HEADER).set_bg_opacity(OPACITY_BACKGROUND_HEADER)
 				row[column_id].set_text(self.grid_column_labels[column_id])
 
-		y_position = WINDOW_BORDER + WINDOW_TOP_OFFSET + self.mode_selection_top_offset
+		# Update every column
+		y_position = self.grid_top_offset
 		for row_id, row in enumerate(self.grid.rows):
 			for column_id, column in enumerate(range(self.active_num_grid_columns)):
 				row[column_id].set_size(self.grid_column_widths[column_id], ROW_HEIGHT)
 				row[column_id].set_pos(self.grid_column_x_position[column_id], y_position)
 			y_position += ROW_HEIGHT
+
+		# Update mode selection
+		self.mode_selection_label.set_pos(WINDOW_BORDER + self.mode_selection_label_width, WINDOW_BORDER)
+		self.mode_selection_label.set_size(sum(self.grid_column_widths) - self.mode_selection_label_width * 2, self.mode_selection_height)
+		self.mode_selection_left_label.set_pos(WINDOW_BORDER, WINDOW_BORDER)
+		self.mode_selection_left_label.set_size(self.mode_selection_label_width, self.mode_selection_height)
+		self.mode_selection_right_label.set_pos(WINDOW_BORDER + sum(self.grid_column_widths) - self.mode_selection_label_width, WINDOW_BORDER)
+		self.mode_selection_right_label.set_size(self.mode_selection_label_width, self.mode_selection_height)
 
 	# -------------------------------------
 	def init_mode_selection_dictionary(self):
@@ -363,9 +365,11 @@ class AppLeaderboard(Control):
 	# -------------------------------------
 	def mode_selection_left_label_on_clicked(self):
 		# -------------------------------------
+		# Init mode selection dictionary if it doesnt exist
 		if self.mode_selection_id_min is None:
 			self.init_mode_selection_dictionary()
 
+		# Get selected mode
 		if self.mode_selection_id_current is None:
 			selected_mode = 0
 		else:
@@ -375,19 +379,22 @@ class AppLeaderboard(Control):
 			else:
 				selected_mode = self.mode_selection_list[index - 1]
 
+		# Set selected mode
 		self.mode_selection_id_current = selected_mode
 		self.mode_selection_label.set_text(self.mode_selection_dict[selected_mode]['name'])
+		self.column_layout = COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['layout']
 
-		global COLUMN_LAYOUT_LEADERBOARD
-		COLUMN_LAYOUT_LEADERBOARD = COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['layout']
+		# Update grid visibility
 		self.update_grid_visibility()
 
 	# -------------------------------------
 	def mode_selection_right_label_on_clicked(self):
 		# -------------------------------------
+		# Init mode selection dictionary if it doesnt exist
 		if self.mode_selection_id_min is None:
 			self.init_mode_selection_dictionary()
 
+		# Get selected mode
 		if self.mode_selection_id_current is None:
 			selected_mode = 0
 		else:
@@ -397,20 +404,13 @@ class AppLeaderboard(Control):
 			else:
 				selected_mode = self.mode_selection_list[index + 1]
 
+		# Set selected mode
 		self.mode_selection_id_current = selected_mode
 		self.mode_selection_label.set_text(self.mode_selection_dict[selected_mode]['name'])
+		self.column_layout = COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['layout']
 
-		global COLUMN_LAYOUT_LEADERBOARD
-		COLUMN_LAYOUT_LEADERBOARD = COLUMN_LAYOUT_TEMPLATES_LEADERBOARD[self.mode_selection_id_current]['layout']
+		# Update grid visibility
 		self.update_grid_visibility()
-
-# -------------------------------------
-def time_left_as_string():
-	# -------------------------------------
-	try:
-		return time_to_string(int(info.graphics.sessionTimeLeft), include_ms=False)
-	except OverflowError:
-		return 'inf'
 
 # -------------------------------------
 def mode_selection_left_label_on_clicked(*args):
