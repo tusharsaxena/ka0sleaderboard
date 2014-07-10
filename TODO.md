@@ -2,12 +2,10 @@
 ------------TODO------------
 ----------------------------
 
-* [Feature] Add best/worst coloring in APP_LAPS
 * [Feature] Temporarily color a lap or sector time as soon as it completes (as a highlight)
 * [Feature] Add up/down scroll buttons for both app windows
-* [Feature] Add average speed column
+* [Feature] Add hotkeys for app mode switching
 * [Feature] Add session delta & predicted lap time
-* [Feature] Add format string in config
 * [Feature] Invalid laps -> indicator
 * [Feature] Pits -> indicator
 * [Feature] Build configuration GUI
@@ -18,10 +16,10 @@
 * [Feature] Add graphs
 * [Feature] Add drift points column
 * [Feature] Handle delta timing better
+* [Performance] Use COLOR_BEST type dict for all coloring
 * [Performance] Don't update GUI apps when they are hidden
   - ac.addOnAppActivatedListener() and ac.addOnAppDismissedListener()
 * [Performance] laps.py -> time_at_position ... use car_state.completion_race  
-* [Performance] Move some of the specific configuration into individual app classes
 * [Bug] APP_LAPS -> rows get colored even if lap not reached for current car
 * [Bug] car_state.py --> self.number_of_laps = info.graphics.numberOfLaps if info.graphics.numberOfLaps > 0 else 2
 * [Bug] Fix RaceStatus.first_line_crossed for practice/hotlap modes
@@ -44,6 +42,7 @@
 	File "apps/python/ka0sleaderboard\src\laps.py", line 78, in _is_need_to_skip
 		if time - self.times[-1] < self.resolution_ms:
 	IndexError: array index out of range
+
 ----------------------------
 ------------DONE------------
 ----------------------------
@@ -69,3 +68,7 @@
   - Perhaps have separate record and view update frequencies
 * [Feature] Add modes in APP_LEADERBOARD
 * [Feature] Add hotlap mode
+* [Performance] Move some of the specific configuration into individual app classes
+* [Feature] #WILLNOTDO# Add format string in config
+* [Feature] #WILLNOTDO# Add average speed column
+* [Feature] Add best/worst coloring in APP_LAPS

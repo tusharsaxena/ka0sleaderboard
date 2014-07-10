@@ -143,7 +143,7 @@ class Cars(object):
 		return result
 
 	# -------------------------------------
-	def calc_best_worst(self):
+	def calc_best_worst_leaderboard(self):
 		# -------------------------------------
 		best_worst = dict()
 
@@ -192,6 +192,41 @@ class Cars(object):
 			if best_worst['speed_max']['worst']['value'] is None or car_state.speed_kmh_max < best_worst['speed_max']['worst']['value']:
 				best_worst['speed_max']['worst'] = {'car_id': car_id, 'value': car_state.speed_kmh_max}
 
+		return best_worst
+
+	# -------------------------------------
+	def calc_best_worst_laps(self):
+		# -------------------------------------
+		best_worst = dict()
+
+		# Init best/worst
+		for car_state in self.car_states:
+			car_id = car_state.car_id
+			best_worst[car_id] = dict()
+			# --- Init Splits
+			best_worst[car_id]['splits'] = dict()
+			best_worst[car_id]['splits']['best'] = list()
+			best_worst[car_id]['splits']['worst'] = list()
+			for i in range(SPLIT_COUNT):
+				best_worst[car_id]['splits']['best'].append({'lap_number': None, 'value': None})
+				best_worst[car_id]['splits']['worst'].append({'lap_number': None, 'value': None})
+			# --- Init Lap Time
+			best_worst[car_id]['lap_time'] = dict()
+			best_worst[car_id]['lap_time']['best'] = {'lap_number': None, 'value': None}
+			best_worst[car_id]['lap_time']['worst'] = {'lap_number': None, 'value': None}
+			# --- Loop through laps
+			for lap_number, lap in car_state.laps.items():
+				if (car_state.completed_laps + 1) != lap_number and (best_worst[car_id]['lap_time']['best']['value'] is None or lap < best_worst[car_id]['lap_time']['best']['value']):
+					best_worst[car_id]['lap_time']['best'] = {'lap_number': lap_number, 'value': lap}
+				if (car_state.completed_laps + 1) != lap_number and (best_worst[car_id]['lap_time']['worst']['value'] is None or lap > best_worst[car_id]['lap_time']['worst']['value']):
+					best_worst[car_id]['lap_time']['worst'] = {'lap_number': lap_number, 'value': lap}
+
+			for lap_number, splits in car_state.splits.items():
+				for split_id in range(SPLIT_COUNT):
+					if ((car_state.completed_laps + 1) != lap_number or ((car_state.completed_laps + 1) == lap_number and car_state.inprogress_split != split_id and splits[split_id] != 0)) and (best_worst[car_id]['splits']['best'][split_id]['value'] is None or splits[split_id] < best_worst[car_id]['splits']['best'][split_id]['value']):
+						best_worst[car_id]['splits']['best'][split_id] = {'lap_number': lap_number, 'value': splits[split_id]}
+					if ((car_state.completed_laps + 1) != lap_number or ((car_state.completed_laps + 1) == lap_number and car_state.inprogress_split != split_id and splits[split_id] != 0)) and (best_worst[car_id]['splits']['worst'][split_id]['value'] is None or splits[split_id] > best_worst[car_id]['splits']['worst'][split_id]['value']):
+						best_worst[car_id]['splits']['worst'][split_id] = {'lap_number': lap_number, 'value': splits[split_id]}
 		return best_worst
 
 	# -------------------------------------

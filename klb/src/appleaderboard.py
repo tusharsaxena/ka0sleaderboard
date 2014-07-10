@@ -87,6 +87,9 @@ class AppLeaderboard(Control):
 			return
 		self.last_timestamp = current_timestamp
 
+		visible_cars_deltas = app_data.cars.calc_deltas()
+		best_worst = app_data.cars.calc_best_worst_leaderboard()
+
 		self.refresh_opacity()
 
 		for grid_row_id, cols in enumerate(self.grid.rows[self.grid_header_rows:]):
@@ -96,8 +99,8 @@ class AppLeaderboard(Control):
 				continue
 
 			(grid_pos, car_id) = app_data.cars.visible_grid[grid_row_id]
-			car_delta = app_data.visible_cars_deltas[grid_row_id]
 			car_state = app_data.cars.car_states[car_id]
+			car_delta = visible_cars_deltas[grid_row_id]
 
 			if grid_row_id % 2 == 0:
 				color_foreground = COLOR_FOREGROUND_ROW_1
@@ -206,9 +209,9 @@ class AppLeaderboard(Control):
 					formatted_string = '%.3f' % (car_state.live_splits[split_index] / 1000)
 					cols[self.grid_column_positions['COL_SPLIT_%d' % (split_index + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 					if ENABLE_BEST_WORST_COLOR:
-						if app_data.best_worst['splits']['best'][split_index]['car_id'] == car_id:
+						if best_worst['splits']['best'][split_index]['car_id'] == car_id:
 							self.update_column_best_worst(cols[self.grid_column_positions['COL_SPLIT_%d' % (split_index + 1)]], COLOR_BEST)
-						elif app_data.best_worst['splits']['worst'][split_index]['car_id'] == car_id:
+						elif best_worst['splits']['worst'][split_index]['car_id'] == car_id:
 							self.update_column_best_worst(cols[self.grid_column_positions['COL_SPLIT_%d' % (split_index + 1)]], COLOR_WORST)
 			# --- COL_CURR_LAP ---
 			if 'COL_CURR_LAP' in self.grid_column_positions:
@@ -217,17 +220,17 @@ class AppLeaderboard(Control):
 			if 'COL_LAST_LAP' in self.grid_column_positions:
 				cols[self.grid_column_positions['COL_LAST_LAP']].set_text(time_to_string(car_state.last_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 				if ENABLE_BEST_WORST_COLOR:
-					if app_data.best_worst['last_lap']['best']['car_id'] == car_id:
+					if best_worst['last_lap']['best']['car_id'] == car_id:
 						self.update_column_best_worst(cols[self.grid_column_positions['COL_LAST_LAP']], COLOR_BEST)
-					elif app_data.best_worst['last_lap']['worst']['car_id'] == car_id:
+					elif best_worst['last_lap']['worst']['car_id'] == car_id:
 						self.update_column_best_worst(cols[self.grid_column_positions['COL_LAST_LAP']], COLOR_WORST)
 			# --- COL_BEST_LAP ---
 			if 'COL_BEST_LAP' in self.grid_column_positions:
 				cols[self.grid_column_positions['COL_BEST_LAP']].set_text(time_to_string(car_state.best_lap)).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 				if ENABLE_BEST_WORST_COLOR:
-					if app_data.best_worst['best_lap']['best']['car_id'] == car_id:
+					if best_worst['best_lap']['best']['car_id'] == car_id:
 						self.update_column_best_worst(cols[self.grid_column_positions['COL_BEST_LAP']], COLOR_BEST)
-					elif app_data.best_worst['best_lap']['worst']['car_id'] == car_id:
+					elif best_worst['best_lap']['worst']['car_id'] == car_id:
 						self.update_column_best_worst(cols[self.grid_column_positions['COL_BEST_LAP']], COLOR_WORST)
 			# --- COL_SPEED_CURRENT ---
 			if 'COL_SPEED_CURRENT' in self.grid_column_positions:
@@ -244,9 +247,9 @@ class AppLeaderboard(Control):
 					formatted_string = '%.2f %s' % (car_state.speed_mph_max, SPEED_UNIT['speed_suffix'])
 				cols[self.grid_column_positions['COL_SPEED_MAX']].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
 				if ENABLE_BEST_WORST_COLOR:
-					if app_data.best_worst['speed_max']['best']['car_id'] == car_id:
+					if best_worst['speed_max']['best']['car_id'] == car_id:
 						self.update_column_best_worst(cols[self.grid_column_positions['COL_SPEED_MAX']], COLOR_BEST)
-					elif app_data.best_worst['speed_max']['worst']['car_id'] == car_id:
+					elif best_worst['speed_max']['worst']['car_id'] == car_id:
 						self.update_column_best_worst(cols[self.grid_column_positions['COL_SPEED_MAX']], COLOR_WORST)
 
 	# -------------------------------------

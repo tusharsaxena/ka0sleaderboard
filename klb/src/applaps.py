@@ -87,6 +87,8 @@ class AppLaps(Control):
 			return
 		self.last_timestamp = current_timestamp
 
+		best_worst = app_data.cars.calc_best_worst_laps()
+
 		self.refresh_opacity()
 
 		for grid_row_id, cols in enumerate(self.grid.rows[self.grid_header_rows:]):
@@ -117,23 +119,19 @@ class AppLaps(Control):
 				if 'COL_SPLIT_%d' % (split_index + 1) in self.grid_column_positions:
 					formatted_string = '%.3f' % (car_state.splits[lap_num][split_index] / 1000)
 					cols[self.grid_column_positions['COL_SPLIT_%d' % (split_index + 1)]].set_text(formatted_string).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
-					"""
 					if ENABLE_BEST_WORST_COLOR:
-						if app_data.best_worst['splits']['best'][split_index]['car_id'] == car_id:
+						if best_worst[car_id]['splits']['best'][split_index]['lap_number'] == lap_num:
 							self.update_column_best_worst(cols[self.grid_column_positions['COL_SPLIT_%d' % (split_index + 1)]], COLOR_BEST)
-						elif app_data.best_worst['splits']['worst'][split_index]['car_id'] == car_id:
+						elif best_worst[car_id]['splits']['worst'][split_index]['lap_number'] == lap_num:
 							self.update_column_best_worst(cols[self.grid_column_positions['COL_SPLIT_%d' % (split_index + 1)]], COLOR_WORST)
-					"""
 			# --- COL_LAP_TIME ---
 			if 'COL_LAP_TIME' in self.grid_column_positions:
 				cols[self.grid_column_positions['COL_LAP_TIME']].set_text(time_to_string(car_state.laps[lap_num])).set_color(color_foreground).set_bg_color(color_background).set_bg_opacity(opacity_background)
-				"""
 				if ENABLE_BEST_WORST_COLOR:
-					if app_data.best_worst['last_lap']['best']['car_id'] == car_id:
-						self.update_column_best_worst(cols[self.grid_column_positions['COL_LAST_LAP']], COLOR_BEST)
-					elif app_data.best_worst['last_lap']['worst']['car_id'] == car_id:
-						self.update_column_best_worst(cols[self.grid_column_positions['COL_LAST_LAP']], COLOR_WORST)
-				"""
+					if best_worst[car_id]['lap_time']['best']['lap_number'] == lap_num:
+						self.update_column_best_worst(cols[self.grid_column_positions['COL_LAP_TIME']], COLOR_BEST)
+					elif best_worst[car_id]['lap_time']['worst']['lap_number'] == lap_num:
+						self.update_column_best_worst(cols[self.grid_column_positions['COL_LAP_TIME']], COLOR_WORST)
 
 	# -------------------------------------
 	def trim_column(self, col_name, value, extra_time=0):

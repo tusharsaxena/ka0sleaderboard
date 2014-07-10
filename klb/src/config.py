@@ -310,7 +310,7 @@ COL_SETTINGS_LAPS = {
 		'align': 'right'
 	},
 	'COL_LAP_TIME': {
-		'label': 'Curr',
+		'label': 'Lap Time',
 		'width': 9,
 		'align': 'right'
 	}

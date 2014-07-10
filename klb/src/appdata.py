@@ -29,8 +29,6 @@ class AppData():
 		# -------------------------------------
 		self.last_timestamp = 0
 		self.cars = Cars()
-		self.visible_cars_deltas = None
-		self.best_worst = None
 
 	# -------------------------------------
 	def on_update(self, dt):
@@ -41,9 +39,8 @@ class AppData():
 			return
 		self.last_timestamp = current_timestamp
 
+		# Update cars
 		self.cars.on_update(dt, include_leader=True, limit=NUMBER_OF_ROWS_APP_LEADERBOARD)
-		self.visible_cars_deltas = self.cars.calc_deltas()
-		self.best_worst = self.cars.calc_best_worst()
 
 # -------------------------------------
 # Main
