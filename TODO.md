@@ -2,6 +2,7 @@
 ------------TODO------------
 ----------------------------
 
+* [Feature] Set up columns per mode
 * [Feature] Temporarily color a lap or sector time as soon as it completes (as a highlight)
 * [Feature] Add up/down scroll buttons for both app windows
 * [Feature] Add hotkeys for app mode switching
@@ -14,6 +15,9 @@
   - No configuration GUI, just use presets (dynamic, based on config folder structure)
 * [Feature] Handle replays
 * [Feature] Add graphs
+* [Feature] Add delta laptime window
+  - Delta to race leader, personal best
+  - Projected lap time
 * [Feature] Add drift points column
 * [Feature] Handle delta timing better
 * [Performance] Use COLOR_BEST type dict for all coloring
