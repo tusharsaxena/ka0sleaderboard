@@ -29,6 +29,7 @@ AC_OFF = 0
 AC_REPLAY = 1
 AC_LIVE = 2
 AC_PAUSE = 3
+
 AC_SESSION_TYPE = c_int32
 AC_UNKNOWN = -1
 AC_PRACTICE = 0
@@ -73,7 +74,7 @@ class SPageFilePhysics(ctypes.Structure):
 		('numberOfTyresOut', c_int32),
 		('pitLimiterOn', c_int32),
 		('abs', c_float),
-	]
+		]
 
 # -------------------------------------
 class SPageFileGraphic(ctypes.Structure):
@@ -82,12 +83,11 @@ class SPageFileGraphic(ctypes.Structure):
 	_fields_ = [
 		('packetId', c_int32),
 		('status', AC_STATUS),
-		('session', AC_SESSION_TYPE),
-		# NOTE: if you want str instead bytes, access it without '_'
-		('_currentTime', c_char * 15),
-		('_lastTime', c_char * 15),
-		('_bestTime', c_char * 15),
-		('_split', c_char * 15),
+		('session', AC_SESSION_TYPE),  # NOTE: if you want str instead bytes, access it without '_'
+		('currentTime', c_wchar * 15),
+		('lastTime', c_wchar * 15),
+		('bestTime', c_wchar * 15),
+		('split', c_wchar * 15),
 		('completedLaps', c_int32),
 		('position', c_int32),
 		('iCurrentTime', c_int32),
@@ -99,38 +99,34 @@ class SPageFileGraphic(ctypes.Structure):
 		('currentSectorIndex', c_int32),
 		('lastSectorTime', c_int32),
 		('numberOfLaps', c_int32),
-		('_tyreCompound', c_char * 33),
-
+		('tyreCompound', c_wchar * 33),
 		('replayTimeMultiplier', c_float),
 		('normalizedCarPosition', c_float),
 		('carCoordinates', c_float * 3),
-	]
+		]
 
 # -------------------------------------
 class SPageFileStatic(ctypes.Structure):
 	# -------------------------------------
 	_pack_ = 4
 	_fields_ = [
-		('_smVersion', c_char * 15),
-		('_acVersion', c_char * 15),
-		# session static info
+		('smVersion', c_wchar * 15),
+		('acVersion', c_wchar * 15),  # session static info
 		('numberOfSessions', c_int32),
 		('numCars', c_int32),
-		('_carModel', c_char * 33),
-		('_track', c_char * 33),
-		('_playerName', c_char * 33),
-		('_playerSurname', c_char * 33),
-		('_playerNick', c_char * 33),
-		('sectorCount', c_int32),
-
-		# car static info
+		('carModel', c_wchar * 33),
+		('track', c_wchar * 33),
+		('playerName', c_wchar * 33),
+		('playerSurname', c_wchar * 33),
+		('playerNick', c_wchar * 33),
+		('sectorCount', c_int32),  # car static info
 		('maxTorque', c_float),
 		('maxPower', c_float),
 		('maxRpm', c_int32),
 		('maxFuel', c_float),
 		('suspensionMaxTravel', c_float * 4),
 		('tyreRadius', c_float * 4),
-	]
+		]
 
 # -------------------------------------
 class SimInfo:
@@ -164,8 +160,7 @@ for cls in (SPageFilePhysics, SPageFileGraphic, SPageFileStatic):
 				# TODO: real encoding is very strange, it's not utf-8
 				return value.decode('utf-8')
 
-			setattr(cls, name.lstrip('_'),
-					property(functools.partial(getter, name=name)))
+			setattr(cls, name.lstrip('_'), property(functools.partial(getter, name=name)))
 
 info = SimInfo()
 
@@ -176,8 +171,7 @@ def demo():
 	import time
 
 	for _ in range(400):
-		print(info.static.track, info.graphics.tyreCompound, info.graphics.currentTime,
-			  info.physics.rpms, info.graphics.currentTime, info.static.maxRpm, list(info.physics.tyreWear))
+		print(info.static.track, info.graphics.tyreCompound, info.graphics.currentTime, info.physics.rpms, info.graphics.currentTime, info.static.maxRpm, list(info.physics.tyreWear))
 		time.sleep(0.1)
 
 # -------------------------------------
